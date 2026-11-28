@@ -17,7 +17,7 @@ public class WhenTitleIsEmpty : BaseTestFixture
     [TestCase(null!)]
     [TestCase("")]
     [TestCase("   ")]
-    public void ShouldThrowValidationException(string title)
+    public async Task ShouldThrowValidationException(string title)
     {
         var command = new CreateRecipeCommand
         {
@@ -28,6 +28,6 @@ public class WhenTitleIsEmpty : BaseTestFixture
             }
         };
 
-        Assert.ThrowsAsync<ValidationException>(() => SendAsync(command));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(command));
     }
 }

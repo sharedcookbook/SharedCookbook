@@ -15,7 +15,7 @@ public class WhenCookbookIsInvalid : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowValidationException()
+    public async Task ShouldThrowValidationException()
     {
         var command = new CreateRecipeCommand
         {
@@ -26,6 +26,6 @@ public class WhenCookbookIsInvalid : BaseTestFixture
             }
         };
 
-        Assert.ThrowsAsync<ValidationException>(() => SendAsync(command));
+        await Assert.ThrowsAsync<ValidationException>(() => SendAsync(command));
     }
 }

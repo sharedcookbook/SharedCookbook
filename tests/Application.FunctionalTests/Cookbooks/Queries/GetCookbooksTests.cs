@@ -26,10 +26,10 @@ public class GetCookbooksTests : BaseTestFixture
     }
 
     [Test]
-    public void ShouldDenyAnonymousUser()
+    public async Task ShouldDenyAnonymousUser()
     {
         var query = new GetCookbooksWithPaginationQuery();
 
-        Assert.ThrowsAsync<UnauthorizedAccessException>(() => SendAsync(query));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => SendAsync(query));
     }
 }

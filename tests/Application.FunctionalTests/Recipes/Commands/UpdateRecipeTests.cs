@@ -17,10 +17,10 @@ public class UpdateRecipeTests : BaseTestFixture
     }
 
     [Test]
-    public void ShouldRequireValidRecipeId()
+    public async Task ShouldRequireValidRecipeId()
     {
         var command = new UpdateRecipeCommand(new UpdateRecipeDto{ Title = "Test Title", Id = Guid.NewGuid() });
-        Assert.ThrowsAsync<NotFoundException>(() => SendAsync(command));
+        await Assert.ThrowsAsync<NotFoundException>(() => SendAsync(command));
     }
     
     [Test]

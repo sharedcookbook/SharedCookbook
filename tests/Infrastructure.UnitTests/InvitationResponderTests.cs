@@ -33,20 +33,20 @@ public class InvitationResponderTests
     }
 
     [Test]
-    public void ThrowArgumentNullExceptionWhenUserIdIsNull()
+    public async Task ThrowArgumentNullExceptionWhenUserIdIsNull()
     {
         _user.SetupGet(user => user.Id).Returns((string)null!);
 
-        Assert.ThrowsAsync<ArgumentNullException>(() =>
+        await Assert.ThrowsAsync<ArgumentNullException>(() =>
             _sut.Respond(_activeInvitation, InvitationStatus.Revoked));
     }
 
     [TestCase(InvitationStatus.Error)]
     [TestCase(InvitationStatus.Unknown)]
     [TestCase(InvitationStatus.Revoked)]
-    public void ThrowsNotSupportedExceptionForUnsupportedStatusUpdate(InvitationStatus status)
+    public async Task ThrowsNotSupportedExceptionForUnsupportedStatusUpdate(InvitationStatus status)
     {
-        Assert.ThrowsAsync<NotSupportedException>(() => _sut.Respond(_activeInvitation, status));
+        await Assert.ThrowsAsync<NotSupportedException>(() => _sut.Respond(_activeInvitation, status));
     }
 
     [Test]

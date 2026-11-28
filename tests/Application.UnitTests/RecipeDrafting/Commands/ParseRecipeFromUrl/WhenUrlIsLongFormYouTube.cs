@@ -14,18 +14,18 @@ public class WhenUrlIsLongFormYouTube
     public void SetUp() => _handler = new ParseRecipeCommandHandler(_parser.Object);
 
     [Test]
-    public void RejectsAsUnprocessableContent()
+    public async Task RejectsAsUnprocessableContent()
     {
-        var ex = Assert.ThrowsAsync<UnprocessableContentException>(() =>
+        var ex = await Assert.ThrowsAsync<UnprocessableContentException>(() =>
             _handler.Handle(new ParseRecipeFromUrlCommand("https://youtu.be/abc")));
 
         Assert.That(ex!.Message, Is.EqualTo(YouTubeImportUrls.LongFormMessage));
     }
 
     [Test]
-    public void DoesNotCallSpoonacular()
+    public async Task DoesNotCallSpoonacular()
     {
-        Assert.ThrowsAsync<UnprocessableContentException>(() =>
+        await Assert.ThrowsAsync<UnprocessableContentException>(() =>
             _handler.Handle(new ParseRecipeFromUrlCommand("https://www.youtube.com/watch?v=abc")));
 
         _parser.Verify(

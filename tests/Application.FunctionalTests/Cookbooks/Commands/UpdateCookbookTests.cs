@@ -32,7 +32,7 @@ public class UpdateCookbookTests : BaseTestFixture
 
         var command = new UpdateCookbookCommand(cookbookId, "Other List");
 
-        var ex = Assert.ThrowsAsync<ValidationException>(() => SendAsync(command));
+        var ex = await Assert.ThrowsAsync<ValidationException>(() => SendAsync(command));
 
         using (Assert.EnterMultipleScope())
         {

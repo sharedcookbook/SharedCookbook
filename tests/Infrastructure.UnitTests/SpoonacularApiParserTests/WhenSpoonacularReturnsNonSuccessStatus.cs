@@ -9,7 +9,7 @@ public class WhenSpoonacularReturnsNonSuccessStatus
     private const string RecipeUrl = "https://example.com/recipe";
 
     [Test]
-    public void ShouldThrowHttpRequestException()
+    public async Task ShouldThrowHttpRequestException()
     {
         var imageUploader = new Mock<IImageUploader>();
         var sut = BuildSut(
@@ -19,6 +19,6 @@ public class WhenSpoonacularReturnsNonSuccessStatus
                 ReasonPhrase = "Bad Gateway"
             });
 
-        Assert.ThrowsAsync<HttpRequestException>(() => sut.Parse(RecipeUrl));
+        await Assert.ThrowsAsync<HttpRequestException>(() => sut.Parse(RecipeUrl));
     }
 }
