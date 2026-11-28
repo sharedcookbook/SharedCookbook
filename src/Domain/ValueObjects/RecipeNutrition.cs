@@ -1,6 +1,6 @@
-﻿namespace SharedCookbook.Domain.Entities;
+namespace SharedCookbook.Domain.ValueObjects;
 
-public sealed class RecipeNutrition
+public sealed class RecipeNutrition : ValueObject
 {
     public int? Calories { get; init; }
 
@@ -15,4 +15,9 @@ public sealed class RecipeNutrition
     public int? Fiber { get; init; }
 
     public int? Sodium { get; init; }
+
+    protected override IEnumerable<object> GetEqualityComponents()
+    {
+        yield return (Calories, Protein, Fat, Carbohydrates, Sugar, Fiber, Sodium);
+    }
 }

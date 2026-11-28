@@ -17,7 +17,7 @@ namespace SharedCookbook.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -809,141 +809,6 @@ namespace SharedCookbook.Infrastructure.Data.Migrations
                         .HasForeignKey("CreatedBy")
                         .HasConstraintName("FK_recipe__created_by");
 
-                    b.OwnsMany("SharedCookbook.Domain.Entities.IngredientSection", "IngredientSections", b1 =>
-                        {
-                            b1.Property<Guid>("RecipeId");
-
-                            b1.Property<int>("__synthesizedOrdinal")
-                                .ValueGeneratedOnAdd();
-
-                            b1.Property<int>("Ordinal");
-
-                            b1.Property<string>("Title")
-                                .IsRequired()
-                                .HasMaxLength(255);
-
-                            b1.HasKey("RecipeId", "__synthesizedOrdinal");
-
-                            b1.ToTable("recipe");
-
-                            b1
-                                .ToJson("ingredient_sections")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("RecipeId");
-
-                            b1.OwnsMany("SharedCookbook.Domain.Entities.RecipeIngredient", "Ingredients", b2 =>
-                                {
-                                    b2.Property<Guid>("IngredientSectionRecipeId");
-
-                                    b2.Property<int>("IngredientSection__synthesizedOrdinal");
-
-                                    b2.Property<int>("__synthesizedOrdinal")
-                                        .ValueGeneratedOnAdd();
-
-                                    b2.Property<string>("Name")
-                                        .IsRequired()
-                                        .HasMaxLength(255);
-
-                                    b2.Property<bool>("Optional");
-
-                                    b2.Property<int>("Ordinal");
-
-                                    b2.HasKey("IngredientSectionRecipeId", "IngredientSection__synthesizedOrdinal", "__synthesizedOrdinal");
-
-                                    b2.ToTable("recipe");
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("IngredientSectionRecipeId", "IngredientSection__synthesizedOrdinal");
-                                });
-
-                            b1.Navigation("Ingredients");
-                        });
-
-                    b.OwnsMany("SharedCookbook.Domain.Entities.RecipeDirection", "Directions", b1 =>
-                        {
-                            b1.Property<Guid>("RecipeId");
-
-                            b1.Property<int>("__synthesizedOrdinal")
-                                .ValueGeneratedOnAdd();
-
-                            b1.Property<string>("Image")
-                                .HasMaxLength(2048);
-
-                            b1.Property<int>("Ordinal");
-
-                            b1.Property<string>("Text")
-                                .IsRequired()
-                                .HasMaxLength(2048);
-
-                            b1.HasKey("RecipeId", "__synthesizedOrdinal");
-
-                            b1.ToTable("recipe");
-
-                            b1
-                                .ToJson("directions")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("RecipeId");
-                        });
-
-                    b.OwnsMany("SharedCookbook.Domain.Entities.RecipeImage", "Images", b1 =>
-                        {
-                            b1.Property<Guid>("RecipeId");
-
-                            b1.Property<int>("__synthesizedOrdinal")
-                                .ValueGeneratedOnAdd();
-
-                            b1.Property<string>("Name")
-                                .IsRequired()
-                                .HasMaxLength(2048);
-
-                            b1.Property<int>("Ordinal");
-
-                            b1.HasKey("RecipeId", "__synthesizedOrdinal");
-
-                            b1.ToTable("recipe");
-
-                            b1
-                                .ToJson("images")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("RecipeId");
-                        });
-
-                    b.OwnsOne("SharedCookbook.Domain.Entities.RecipeNutrition", "Nutrition", b1 =>
-                        {
-                            b1.Property<Guid>("RecipeId");
-
-                            b1.Property<int?>("Calories");
-
-                            b1.Property<int?>("Carbohydrates");
-
-                            b1.Property<int?>("Fat");
-
-                            b1.Property<int?>("Fiber");
-
-                            b1.Property<int?>("Protein");
-
-                            b1.Property<int?>("Sodium");
-
-                            b1.Property<int?>("Sugar");
-
-                            b1.HasKey("RecipeId");
-
-                            b1.ToTable("recipe");
-
-                            b1
-                                .ToJson("nutrition")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("RecipeId");
-                        });
-
                     b.OwnsOne("SharedCookbook.Domain.ValueObjects.DietaryTags", "DietaryTags", b1 =>
                         {
                             b1.Property<Guid>("RecipeId")
@@ -989,6 +854,58 @@ namespace SharedCookbook.Infrastructure.Data.Migrations
                                 .HasForeignKey("RecipeId");
                         });
 
+                    b.OwnsMany("SharedCookbook.Domain.ValueObjects.IngredientSection", "IngredientSections", b1 =>
+                        {
+                            b1.Property<Guid>("RecipeId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<int>("Ordinal");
+
+                            b1.Property<string>("Title")
+                                .IsRequired()
+                                .HasMaxLength(255);
+
+                            b1.HasKey("RecipeId", "__synthesizedOrdinal");
+
+                            b1.ToTable("recipe");
+
+                            b1
+                                .ToJson("ingredient_sections")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RecipeId");
+
+                            b1.OwnsMany("SharedCookbook.Domain.ValueObjects.RecipeIngredient", "Ingredients", b2 =>
+                                {
+                                    b2.Property<Guid>("IngredientSectionRecipeId");
+
+                                    b2.Property<int>("IngredientSection__synthesizedOrdinal");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd();
+
+                                    b2.Property<string>("Name")
+                                        .IsRequired()
+                                        .HasMaxLength(255);
+
+                                    b2.Property<bool>("Optional");
+
+                                    b2.Property<int>("Ordinal");
+
+                                    b2.HasKey("IngredientSectionRecipeId", "IngredientSection__synthesizedOrdinal", "__synthesizedOrdinal");
+
+                                    b2.ToTable("recipe");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("IngredientSectionRecipeId", "IngredientSection__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Ingredients");
+                        });
+
                     b.OwnsOne("SharedCookbook.Domain.ValueObjects.MealTypes", "MealTypes", b1 =>
                         {
                             b1.Property<Guid>("RecipeId")
@@ -1017,6 +934,89 @@ namespace SharedCookbook.Infrastructure.Data.Migrations
                             b1.HasKey("RecipeId");
 
                             b1.ToTable("recipe");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RecipeId");
+                        });
+
+                    b.OwnsMany("SharedCookbook.Domain.ValueObjects.RecipeDirection", "Directions", b1 =>
+                        {
+                            b1.Property<Guid>("RecipeId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Image")
+                                .HasMaxLength(2048);
+
+                            b1.Property<int>("Ordinal");
+
+                            b1.Property<string>("Text")
+                                .IsRequired()
+                                .HasMaxLength(2048);
+
+                            b1.HasKey("RecipeId", "__synthesizedOrdinal");
+
+                            b1.ToTable("recipe");
+
+                            b1
+                                .ToJson("directions")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RecipeId");
+                        });
+
+                    b.OwnsMany("SharedCookbook.Domain.ValueObjects.RecipeImage", "Images", b1 =>
+                        {
+                            b1.Property<Guid>("RecipeId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(2048);
+
+                            b1.Property<int>("Ordinal");
+
+                            b1.HasKey("RecipeId", "__synthesizedOrdinal");
+
+                            b1.ToTable("recipe");
+
+                            b1
+                                .ToJson("images")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RecipeId");
+                        });
+
+                    b.OwnsOne("SharedCookbook.Domain.ValueObjects.RecipeNutrition", "Nutrition", b1 =>
+                        {
+                            b1.Property<Guid>("RecipeId");
+
+                            b1.Property<int?>("Calories");
+
+                            b1.Property<int?>("Carbohydrates");
+
+                            b1.Property<int?>("Fat");
+
+                            b1.Property<int?>("Fiber");
+
+                            b1.Property<int?>("Protein");
+
+                            b1.Property<int?>("Sodium");
+
+                            b1.Property<int?>("Sugar");
+
+                            b1.HasKey("RecipeId");
+
+                            b1.ToTable("recipe");
+
+                            b1
+                                .ToJson("nutrition")
+                                .HasColumnType("jsonb");
 
                             b1.WithOwner()
                                 .HasForeignKey("RecipeId");

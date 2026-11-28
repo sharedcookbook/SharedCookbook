@@ -1,6 +1,6 @@
 using SharedCookbook.Application.Common.Mappings;
 using SharedCookbook.Application.Contracts;
-using SharedCookbook.Domain.Entities;
+using SharedCookbook.Domain.ValueObjects;
 
 namespace SharedCookbook.Application.UnitTests.Common.Mappings.RecipeDirectionMappingTests;
 

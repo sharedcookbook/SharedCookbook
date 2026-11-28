@@ -1,6 +1,6 @@
-﻿namespace SharedCookbook.Domain.Entities;
+namespace SharedCookbook.Domain.ValueObjects;
 
-public sealed class RecipeIngredient
+public sealed class RecipeIngredient : ValueObject
 {
     public required string Name
     {
@@ -19,5 +19,10 @@ public sealed class RecipeIngredient
     public struct Constraints
     {
         public const int NameMaxLength = 255;
+    }
+
+    protected override IEnumerable<object> GetEqualityComponents()
+    {
+        yield return (Name, Ordinal, Optional);
     }
 }

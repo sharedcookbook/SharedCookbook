@@ -9,7 +9,7 @@ Persistence details stay in `Infrastructure/Data/Configurations/`. A new column 
 | Folder | Contents |
 | --- | --- |
 | `Entities/` | Aggregates and children: `Cookbook`, `Recipe`, `CookbookMembership`, invitations, notifications |
-| `ValueObjects/` | `Timing`, `DietaryTags`, `MealTypes`, `TokenDigest` |
+| `ValueObjects/` | `Timing`, `DietaryTags`, `MealTypes`, `TokenDigest`, `IngredientSection`, `RecipeIngredient`, `RecipeDirection`, `RecipeImage`, `RecipeNutrition` |
 | `Enums/` | `MembershipTier`, `InvitationStatus`, `CookbookNotificationActionType` |
 | `Events/` | `BaseEvent` subclasses raised with `AddDomainEvent` |
 | `Exceptions/` | Domain rule failures (`InvitationException`, hash/salt length) |

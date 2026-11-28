@@ -1,6 +1,6 @@
-﻿namespace SharedCookbook.Domain.Entities;
+namespace SharedCookbook.Domain.ValueObjects;
 
-public sealed class RecipeDirection
+public sealed class RecipeDirection : ValueObject
 {
     public required string Text
     {
@@ -38,5 +38,10 @@ public sealed class RecipeDirection
     {
         public const int TextMaxLength = 2048;
         public const int ImageMaxLength = 2048;
+    }
+
+    protected override IEnumerable<object> GetEqualityComponents()
+    {
+        yield return (Text, Ordinal, Image);
     }
 }
