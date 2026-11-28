@@ -10,14 +10,14 @@ public class DeleteMembershipCommandHandler(IApplicationDbContext context, IUser
     {
         ArgumentNullException.ThrowIfNull(user.Id);
 
-        var membership = await context.CookbookMemberships.FindOrThrowAsync(request.Id, ct);
-        var actorMembership = await context.CookbookMemberships.FindForUserAsync(membership.CookbookId, user.Id, ct);
+        var membershipToRemove = await context.CookbookMemberships.FindOrThrowAsync(request.Id, ct);
+        var actorMembership = await context.CookbookMemberships.FindForUserAsync(membershipToRemove.CookbookId, user.Id, ct);
 
-        if (actorMembership is null || !actorMembership.CanRemoveMember(membership))
+        if (actorMembership is null || !actorMembership.CanRemoveMember(membershipToRemove))
             throw new ForbiddenAccessException();
 
-        context.CookbookMemberships.Remove(membership);
-        membership.AddDomainEvent(new MembershipDeletedEvent(membership));
+        context.CookbookMemberships.Remove(membershipToRemove);
+        membershipToRemove.AddDomainEvent(new MembershipDeletedEvent(membershipToRemove));
 
         await context.SaveChangesAsync(ct);
     }
