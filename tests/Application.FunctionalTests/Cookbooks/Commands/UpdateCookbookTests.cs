@@ -1,4 +1,5 @@
-﻿using SharedCookbook.Application.Cookbooks.Commands.CreateCookbook;
+﻿using Microsoft.AspNetCore.Http;
+using SharedCookbook.Application.Cookbooks.Commands.CreateCookbook;
 using SharedCookbook.Application.Cookbooks.Commands.UpdateCookbook;
 using SharedCookbook.Domain.Entities;
 
@@ -15,11 +16,11 @@ public class UpdateCookbookTests : BaseTestFixture
     }
 
     [Test]
-    public void ShouldRequireValidCookbookId()
+    public async Task ShouldRequireValidCookbookId()
     {
         var command = new UpdateCookbookCommand(Id: Guid.NewGuid(), Title: "New Title");
 
-        Assert.That(() => SendAsync(command), Throws.TypeOf<NotFoundException>());
+        await AssertStatusAsync(command, StatusCodes.Status404NotFound);
     }
 
     [Test, Ignore("Title doesn't have to be unique, just keeping test around as an example for now")]
@@ -27,7 +28,7 @@ public class UpdateCookbookTests : BaseTestFixture
     {
         await RunAsDefaultUserAsync();
 
-        var cookbookId = await SendAsync(new CreateCookbookCommand("New Cookbook"));
+        var cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand("New Cookbook"));
         await SendAsync(new CreateCookbookCommand("Other Cookbook"));
 
         var command = new UpdateCookbookCommand(cookbookId, "Other List");
@@ -47,7 +48,7 @@ public class UpdateCookbookTests : BaseTestFixture
     {
         string? userId = GetUserId();
 
-        var cookbookId = await SendAsync(new CreateCookbookCommand(Title: "New Cookbook"));
+        var cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: "New Cookbook"));
 
         var command = new UpdateCookbookCommand(Id: cookbookId, Title: "Updated Cookbook Title");
 

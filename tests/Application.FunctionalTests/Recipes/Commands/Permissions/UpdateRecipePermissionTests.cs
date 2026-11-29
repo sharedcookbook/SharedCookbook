@@ -1,4 +1,5 @@
 using SharedCookbook.Application.Recipes.Commands.CreateRecipe;
+using Microsoft.AspNetCore.Http;
 using SharedCookbook.Application.Recipes.Commands.UpdateRecipe;
 using SharedCookbook.Domain.Entities;
 using SharedCookbook.Tests.Shared;
@@ -18,7 +19,7 @@ public class WhenContributorUpdatesOwnRecipe : BaseTestFixture
     {
         var context = await CreateWithContributor();
         await ActAsContributor();
-        _recipeId = await SendAsync(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(context.CookbookId) });
+        _recipeId = await OkValueAsync<Guid>(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(context.CookbookId) });
     }
 
     [Test]
@@ -45,10 +46,10 @@ public class WhenContributorUpdatesRecipe : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new UpdateRecipeCommand(GetSimpleUpdateRecipeDto(_recipeId, title: "Updated Title"))),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new UpdateRecipeCommand(GetSimpleUpdateRecipeDto(_recipeId, title: "Updated Title")),
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenNonMemberUpdatesRecipe : BaseTestFixture
@@ -64,8 +65,8 @@ public class WhenNonMemberUpdatesRecipe : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new UpdateRecipeCommand(GetSimpleUpdateRecipeDto(_recipeId, title: "Updated Title"))),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new UpdateRecipeCommand(GetSimpleUpdateRecipeDto(_recipeId, title: "Updated Title")),
+            StatusCodes.Status403Forbidden);
 }

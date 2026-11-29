@@ -47,13 +47,13 @@ public class Memberships : EndpointGroupBase
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
-    private static Task<MembershipDto> GetById(
+    private static Task<IResult> GetById(
         ISender sender,
         [AsParameters] GetMembershipQuery query,
         CancellationToken ct = default) =>
         sender.Send(query, ct);
 
-    private static Task<MembershipDto> GetByCookbookIdAndCurrentUser(
+    private static Task<IResult> GetByCookbookIdAndCurrentUser(
         ISender sender,
         [FromRoute] Guid cookbookId,
         CancellationToken ct = default) =>
@@ -71,13 +71,9 @@ public class Memberships : EndpointGroupBase
         CancellationToken ct = default)
     {
         if (id != command.Id) return Results.BadRequest();
-        await sender.Send(command, ct);
-        return Results.NoContent();
+        return await sender.Send(command, ct);
     }
 
     private static async Task<IResult> Delete(ISender sender, [FromRoute] Guid id, CancellationToken ct = default)
-    {
-        await sender.Send(new DeleteMembershipCommand(id), ct);
-        return Results.NoContent();
-    }
+        => await sender.Send(new DeleteMembershipCommand(id), ct);
 }

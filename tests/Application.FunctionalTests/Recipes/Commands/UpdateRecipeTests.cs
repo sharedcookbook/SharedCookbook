@@ -1,4 +1,5 @@
-﻿using SharedCookbook.Application.Contracts;
+﻿using Microsoft.AspNetCore.Http;
+using SharedCookbook.Application.Contracts;
 using SharedCookbook.Application.Cookbooks.Commands.CreateCookbook;
 using SharedCookbook.Application.Recipes.Commands.CreateRecipe;
 using SharedCookbook.Application.Recipes.Commands.UpdateRecipe;
@@ -20,16 +21,16 @@ public class UpdateRecipeTests : BaseTestFixture
     public async Task ShouldRequireValidRecipeId()
     {
         var command = new UpdateRecipeCommand(new UpdateRecipeDto{ Title = "Test Title", Id = Guid.NewGuid() });
-        await Assert.ThrowsAsync<NotFoundException>(() => SendAsync(command));
+        await AssertStatusAsync(command, StatusCodes.Status404NotFound);
     }
     
     [Test]
      public async Task ShouldUpdateRecipe() {
          var userId = GetUserId();
     
-         var cookbookId = await SendAsync(new CreateCookbookCommand(Title: "New Cookbook"));
+         var cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: "New Cookbook"));
    
-         var recipeId = await SendAsync(new CreateRecipeCommand
+         var recipeId = await OkValueAsync<Guid>(new CreateRecipeCommand
          {
              Recipe = new CreateRecipeDto
              {

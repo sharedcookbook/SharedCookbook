@@ -56,16 +56,13 @@ public class Users : EndpointGroupBase
             : Results.Unauthorized();
     }
 
-    private static async Task<IResult> Update(
+    private static Task<IResult> Update(
         ISender sender,
         [FromBody] UpdateUserCommand command,
-        CancellationToken ct = default)
-    {
-        await sender.Send(command, ct);
-        return Results.NoContent();
-    }
+        CancellationToken ct = default) =>
+        sender.Send(command, ct);
 
-    private static Task<DisplayNameDto> GetDisplayName(ISender sender, CancellationToken ct = default) =>
+    private static Task<IResult> GetDisplayName(ISender sender, CancellationToken ct = default) =>
         sender.Send(new GetDisplayNameQuery(), ct);
 
     private static async Task<IResult> DeleteAccount(ISender sender, CancellationToken ct = default)

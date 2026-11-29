@@ -26,7 +26,7 @@ public class WhenTitleIsUpdated : BaseTestFixture
         
         await SendAsync(new UpdateRecipeCommand(updateDto));
         
-        _actual = await SendAsync(new GetRecipeQuery(recipeId));
+        _actual = await OkValueAsync<RecipeDetailedDto>(new GetRecipeQuery(recipeId));
     }
     
     [Test]

@@ -30,7 +30,7 @@ public class CreateCookbookTests : BaseTestFixture
 
         var command = new CreateCookbookCommand(Title: "New Cookbook", Image: image);
 
-        var itemId = await SendAsync(command);
+        var itemId = await OkValueAsync<Guid>(command);
 
         var item = await FindAsync<Cookbook>(itemId);
 
@@ -52,7 +52,7 @@ public class CreateCookbookTests : BaseTestFixture
         string? userId = GetUserId();
         var command = new CreateCookbookCommand(Title: "New Cookbook");
 
-        var cookbookId = await SendAsync(command);
+        var cookbookId = await OkValueAsync<Guid>(command);
 
         var membership = await FirstOrDefaultAsync<CookbookMembership>(m => m.CookbookId == cookbookId);
 

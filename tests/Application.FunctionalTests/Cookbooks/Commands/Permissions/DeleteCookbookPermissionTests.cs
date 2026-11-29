@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using SharedCookbook.Application.Cookbooks.Commands.DeleteCookbook;
 
 namespace SharedCookbook.Application.FunctionalTests.Cookbooks.Commands.Permissions;
@@ -18,10 +19,8 @@ public class WhenContributorDeletesCookbook : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new DeleteCookbookCommand(_cookbookId)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(new DeleteCookbookCommand(_cookbookId), StatusCodes.Status403Forbidden);
 }
 
 public class WhenNonMemberDeletesCookbook : BaseTestFixture
@@ -37,8 +36,6 @@ public class WhenNonMemberDeletesCookbook : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new DeleteCookbookCommand(_cookbookId)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(new DeleteCookbookCommand(_cookbookId), StatusCodes.Status403Forbidden);
 }

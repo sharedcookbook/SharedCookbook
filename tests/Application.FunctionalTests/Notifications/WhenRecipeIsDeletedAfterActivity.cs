@@ -26,7 +26,7 @@ public class WhenRecipeIsDeletedAfterActivity : BaseTestFixture
         var context = await CookbookPermissionScenario.CreateWithContributor();
 
         await CookbookPermissionScenario.ActAsContributor();
-        var addedRecipeId = await SendAsync(new CreateRecipeCommand
+        var addedRecipeId = await OkValueAsync<Guid>(new CreateRecipeCommand
         {
             Recipe = GetSimpleCreateRecipeDto(context.CookbookId) with { Title = Title },
         });

@@ -1,15 +1,21 @@
-﻿namespace SharedCookbook.Application.Invitations.Commands.DeleteInvitation;
+﻿using Microsoft.AspNetCore.Http;
 
-public sealed record DeleteInvitationCommand(Guid Id) : IRequest;
+namespace SharedCookbook.Application.Invitations.Commands.DeleteInvitation;
 
-public sealed class DeleteInvitationCommandHandler(IApplicationDbContext context) : IRequestHandler<DeleteInvitationCommand>
+public sealed record DeleteInvitationCommand(Guid Id) : IRequest<IResult>;
+
+public sealed class DeleteInvitationCommandHandler(IApplicationDbContext context)
+    : IRequestHandler<DeleteInvitationCommand, IResult>
 {
-    public async Task Handle(DeleteInvitationCommand command, CancellationToken ct = default)
+    public async Task<IResult> Handle(DeleteInvitationCommand command, CancellationToken ct = default)
     {
-        var invitation = await context.CookbookInvitations.FindOrThrowAsync(command.Id, ct);
+        var invitation = await context.CookbookInvitations
+            .FirstOrDefaultAsync(invitation => invitation.Id == command.Id, ct);
+        if (invitation is null) return Results.NotFound();
 
         context.CookbookInvitations.Remove(invitation);
 
         await context.SaveChangesAsync(ct);
+        return Results.NoContent();
     }
 }

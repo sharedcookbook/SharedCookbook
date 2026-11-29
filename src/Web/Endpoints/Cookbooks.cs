@@ -43,7 +43,7 @@ public class Cookbooks : EndpointGroupBase
         [AsParameters] GetCookbooksWithPaginationQuery query,
         CancellationToken ct = default) => sender.Send(query, ct);
 
-    private static Task<Guid> Create(
+    private static Task<IResult> Create(
         ISender sender,
         [FromBody] CreateCookbookCommand command,
         CancellationToken ct = default) => sender.Send(command, ct);
@@ -55,13 +55,9 @@ public class Cookbooks : EndpointGroupBase
         CancellationToken ct = default)
     {
         if (id != command.Id) return Results.BadRequest();
-        await sender.Send(command, ct);
-        return Results.NoContent();
+        return await sender.Send(command, ct);
     }
 
-    private static async Task<IResult> Delete(ISender sender, [FromRoute] Guid id, CancellationToken ct = default)
-    {
-        await sender.Send(new DeleteCookbookCommand(id), ct);
-        return Results.NoContent();
-    }
+    private static Task<IResult> Delete(ISender sender, [FromRoute] Guid id, CancellationToken ct = default)
+        => sender.Send(new DeleteCookbookCommand(id), ct);
 }

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using SharedCookbook.Application.Invitations.Commands.CreateInvitation;
 using SharedCookbook.Domain.Entities;
 using SharedCookbook.Domain.Enums;
@@ -21,10 +22,10 @@ public class WhenViewerCreatesInvitation : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new CreateInvitationCommand(_cookbookId, InviteeEmail)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new CreateInvitationCommand(_cookbookId, InviteeEmail),
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenNonMemberCreatesInvitation : BaseTestFixture
@@ -41,10 +42,10 @@ public class WhenNonMemberCreatesInvitation : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new CreateInvitationCommand(_cookbookId, InviteeEmail)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new CreateInvitationCommand(_cookbookId, InviteeEmail),
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenOwnerCreatesInvitation : BaseTestFixture
@@ -64,8 +65,8 @@ public class WhenOwnerCreatesInvitation : BaseTestFixture
     [Test]
     public async Task ShouldReturnInvitationId() =>
         Assert.That(
-            await SendAsync(new CreateInvitationCommand(_cookbookId, InviteeEmail)),
-            Is.Not.Empty);
+            await OkValueAsync<Guid>(new CreateInvitationCommand(_cookbookId, InviteeEmail)),
+            Is.Not.EqualTo(Guid.Empty));
 
     [Test]
     public async Task ShouldCreateInvitationForRecipient()
@@ -95,6 +96,6 @@ public class WhenContributorCreatesInvitation : BaseTestFixture
     [Test]
     public async Task ShouldReturnInvitationId() =>
         Assert.That(
-            await SendAsync(new CreateInvitationCommand(_cookbookId, InviteeEmail)),
+            await OkValueAsync<Guid>(new CreateInvitationCommand(_cookbookId, InviteeEmail)),
             Is.Not.EqualTo(Guid.Empty));
 }

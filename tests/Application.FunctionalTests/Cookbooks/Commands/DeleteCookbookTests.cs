@@ -1,4 +1,5 @@
-﻿using SharedCookbook.Application.Cookbooks.Commands.CreateCookbook;
+﻿using Microsoft.AspNetCore.Http;
+using SharedCookbook.Application.Cookbooks.Commands.CreateCookbook;
 using SharedCookbook.Application.Cookbooks.Commands.DeleteCookbook;
 using SharedCookbook.Domain.Entities;
 
@@ -15,17 +16,17 @@ public class DeleteCookbookTests : BaseTestFixture
     }
     
     [Test]
-    public void ShouldRequireValidCookbookId()
+    public async Task ShouldRequireValidCookbookId()
     {
         var command = new DeleteCookbookCommand(Id: Guid.NewGuid());
 
-        Assert.That(() => SendAsync(command), Throws.TypeOf<NotFoundException>());
+        await AssertStatusAsync(command, StatusCodes.Status404NotFound);
     }
 
     [Test]
     public async Task ShouldDeleteCookbook()
     {
-        var cookbookId = await SendAsync(new CreateCookbookCommand(Title: "New Cookbook"));
+        var cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: "New Cookbook"));
 
         var cookbook = await FindAsync<Cookbook>(cookbookId);
         Assert.That(cookbook, Is.Not.Null);

@@ -1,26 +1,30 @@
+using Microsoft.AspNetCore.Http;
 using SharedCookbook.Application.Memberships.Queries.FindForUser;
 
 namespace SharedCookbook.Application.Recipes.Commands.RecordRecipeMade;
 
-public sealed record RecordRecipeMadeCommand(Guid RecipeId) : IRequest;
+public sealed record RecordRecipeMadeCommand(Guid RecipeId) : IRequest<IResult>;
 
 public sealed class RecordRecipeMadeCommandHandler(
     IApplicationDbContext context,
     IUser user)
-    : IRequestHandler<RecordRecipeMadeCommand>
+    : IRequestHandler<RecordRecipeMadeCommand, IResult>
 {
-    public async Task Handle(RecordRecipeMadeCommand request, CancellationToken ct = default)
+    public async Task<IResult> Handle(RecordRecipeMadeCommand request, CancellationToken ct = default)
     {
-        var userId = user.Id;
-        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        // checks
+        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
 
-        var recipe = await context.Recipes.FindOrThrowAsync(request.RecipeId, ct);
+        var recipe = await context.Recipes.FirstOrDefaultAsync(recipe => recipe.Id == request.RecipeId, ct);
+        if (recipe is null) return Results.NotFound();
 
-        _ = await context.CookbookMemberships.FindForUserAsync(recipe.CookbookId, userId, ct)
-            ?? throw new ForbiddenAccessException();
+        var actorMembership = await context.CookbookMemberships.FindForUserAsync(recipe.CookbookId, user.Id, ct);
+        if (actorMembership is null) return Results.Forbid();
 
-        recipe.RecordMade(userId);
+        // write
+        recipe.RecordMade(user.Id);
 
         await context.SaveChangesAsync(ct);
+        return Results.NoContent();
     }
 }

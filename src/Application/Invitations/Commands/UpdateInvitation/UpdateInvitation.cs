@@ -1,21 +1,28 @@
-﻿namespace SharedCookbook.Application.Invitations.Commands.UpdateInvitation;
+﻿using Microsoft.AspNetCore.Http;
 
-public sealed record UpdateInvitationCommand(Guid Id, InvitationStatus NewStatus) : IRequest<Guid>;
+namespace SharedCookbook.Application.Invitations.Commands.UpdateInvitation;
+
+public sealed record UpdateInvitationCommand(Guid Id, InvitationStatus NewStatus) : IRequest<IResult>;
 
 public sealed class UpdateInvitationCommandHandler(
     IApplicationDbContext context,
     IInvitationResponder responder,
     IUser user)
-    : IRequestHandler<UpdateInvitationCommand, Guid>
+    : IRequestHandler<UpdateInvitationCommand, IResult>
 {
-    public async Task<Guid> Handle(UpdateInvitationCommand command, CancellationToken ct = default)
+    public async Task<IResult> Handle(UpdateInvitationCommand command, CancellationToken ct = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(user.Id);
-        
-        var invitation = await context.CookbookInvitations.FindOrThrowAsync(command.Id, ct);
+        // checks
+        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
 
-        if (invitation.IsNotFor(user.Id)) throw new ForbiddenAccessException();
+        var invitation = await context.CookbookInvitations
+            .FirstOrDefaultAsync(item => item.Id == command.Id, ct);
+        if (invitation is null) return Results.NotFound();
 
-        return await responder.Respond(invitation, command.NewStatus, ct);
+        if (invitation.IsNotFor(user.Id)) return Results.Forbid();
+
+        // write
+        await responder.Respond(invitation, command.NewStatus, ct);
+        return Results.NoContent();
     }
 }

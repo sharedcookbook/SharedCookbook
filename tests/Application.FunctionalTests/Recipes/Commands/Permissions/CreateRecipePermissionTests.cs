@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using SharedCookbook.Application.Recipes.Commands.CreateRecipe;
 using SharedCookbook.Domain.Enums;
 using SharedCookbook.Tests.Shared;
@@ -21,10 +22,10 @@ public class WhenViewerCreatesRecipe : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(_cookbookId) }),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(_cookbookId) },
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenNonMemberCreatesRecipe : BaseTestFixture
@@ -40,10 +41,10 @@ public class WhenNonMemberCreatesRecipe : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(_cookbookId) }),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(_cookbookId) },
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenContributorCreatesRecipe : BaseTestFixture
@@ -61,6 +62,6 @@ public class WhenContributorCreatesRecipe : BaseTestFixture
     [Test]
     public async Task ShouldCreateRecipe() =>
         Assert.That(
-            await SendAsync(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(_cookbookId) }),
+            await OkValueAsync<Guid>(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(_cookbookId) }),
             Is.Not.EqualTo(Guid.Empty));
 }

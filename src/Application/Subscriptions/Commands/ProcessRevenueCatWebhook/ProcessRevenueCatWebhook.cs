@@ -42,14 +42,14 @@ public sealed class ProcessRevenueCatWebhookCommandHandler(
             return new ProcessRevenueCatWebhookResult(ProcessRevenueCatWebhookStatus.BadRequest);
         }
 
-        var appUserId = request.Payload.Event.AppUserId ?? request.Payload.Event.OriginalAppUserId;
+        string? appUserId = request.Payload.Event.AppUserId ?? request.Payload.Event.OriginalAppUserId;
         if (string.IsNullOrWhiteSpace(appUserId))
         {
             logger.LogWarning("RevenueCat webhook: event has no app_user_id");
             return new ProcessRevenueCatWebhookResult(ProcessRevenueCatWebhookStatus.Ok);
         }
 
-        var newTier = ResolveNewTier(request.Payload.Event.Type);
+        string? newTier = ResolveNewTier(request.Payload.Event.Type);
         if (newTier is null)
         {
             logger.LogInformation(

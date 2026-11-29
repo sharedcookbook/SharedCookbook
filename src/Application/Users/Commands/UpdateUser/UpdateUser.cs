@@ -1,26 +1,27 @@
-﻿using SharedCookbook.Application.Common.Performance;
-using ValidationException = System.ComponentModel.DataAnnotations.ValidationException;
+﻿using Microsoft.AspNetCore.Http;
+using SharedCookbook.Application.Common.Performance;
 
 namespace SharedCookbook.Application.Users.Commands.UpdateUser;
 
 [LongRunningRequest(LongRunningRequestCategory.DataPropagation)]
-public record UpdateUserCommand(string DisplayName) : IRequest;
+public record UpdateUserCommand(string DisplayName) : IRequest<IResult>;
 
 public class UpdateUserCommandHandler(
     IIdentityService service,
     IDisplayNamePropagation propagation,
     IUser user)
-    : IRequestHandler<UpdateUserCommand>
+    : IRequestHandler<UpdateUserCommand, IResult>
 {
-    public async Task Handle(UpdateUserCommand request, CancellationToken ct = default)
+    public async Task<IResult> Handle(UpdateUserCommand request, CancellationToken ct = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(user.Id);
+        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
 
         var displayName = request.DisplayName.Trim();
         var result = await service.UpdateUserAsync(user.Id, displayName, ct);
 
-        if (!result.Succeeded) throw new ValidationException("Could not update user.");
+        if (!result.Succeeded) return Results.BadRequest();
 
         await propagation.PropagateAsync(user.Id, displayName, ct);
+        return Results.NoContent();
     }
 }

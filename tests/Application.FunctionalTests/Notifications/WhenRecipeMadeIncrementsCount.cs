@@ -19,7 +19,7 @@ public class WhenRecipeMadeIncrementsCount : BaseTestFixture
         var context = await CookbookPermissionScenario.CreateWithContributor();
         await CookbookPermissionScenario.ActAsContributor();
         await SendAsync(new RecordRecipeMadeCommand(context.RecipeId));
-        _recipe = await SendAsync(new GetRecipeQuery(context.RecipeId));
+        _recipe = await OkValueAsync<RecipeDetailedDto>(new GetRecipeQuery(context.RecipeId));
         _madeCount = (await FindAsync<Recipe>(context.RecipeId))!.MadeCount;
     }
 

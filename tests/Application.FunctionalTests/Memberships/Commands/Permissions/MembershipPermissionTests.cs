@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using SharedCookbook.Application.Memberships.Commands.DeleteMembership;
 using SharedCookbook.Application.Memberships.Commands.UpdateMembership;
 using SharedCookbook.Domain.Entities;
@@ -21,10 +22,10 @@ public class WhenOwnerUpdatesOwnMembership : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new UpdateMembershipCommand(_ownerMembershipId, MembershipTier.Admin)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new UpdateMembershipCommand(_ownerMembershipId, MembershipTier.Admin),
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenContributorRemovesMember : BaseTestFixture
@@ -40,10 +41,10 @@ public class WhenContributorRemovesMember : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new DeleteMembershipCommand(_ownerMembershipId)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldForbidRemovingTheOwner() =>
+        await AssertStatusAsync(
+            new DeleteMembershipCommand(_ownerMembershipId),
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenContributorLeavesCookbook : BaseTestFixture
@@ -101,10 +102,10 @@ public class WhenNonMemberRemovesMembership : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new DeleteMembershipCommand(_contributorMembershipId)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldForbidRemovingAMember() =>
+        await AssertStatusAsync(
+            new DeleteMembershipCommand(_contributorMembershipId),
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenContributorUpdatesMembership : BaseTestFixture
@@ -120,10 +121,10 @@ public class WhenContributorUpdatesMembership : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new UpdateMembershipCommand(_contributorMembershipId, MembershipTier.Admin)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new UpdateMembershipCommand(_contributorMembershipId, MembershipTier.Admin),
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenNonMemberUpdatesMembership : BaseTestFixture
@@ -139,10 +140,10 @@ public class WhenNonMemberUpdatesMembership : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new UpdateMembershipCommand(_contributorMembershipId, MembershipTier.Admin)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new UpdateMembershipCommand(_contributorMembershipId, MembershipTier.Admin),
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenAdminPromotesContributorToAdmin : BaseTestFixture

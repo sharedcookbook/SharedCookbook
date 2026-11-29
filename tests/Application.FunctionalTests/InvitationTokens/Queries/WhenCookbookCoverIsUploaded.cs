@@ -1,3 +1,4 @@
+using SharedCookbook.Application.Contracts;
 using SharedCookbook.Application.Cookbooks.Commands.CreateCookbook;
 using SharedCookbook.Application.InvitationTokens.Commands.CreateInvitationToken;
 using SharedCookbook.Application.InvitationTokens.Queries.GetInvitationToken;
@@ -20,9 +21,9 @@ public class WhenCookbookCoverIsUploaded : BaseTestFixture
     {
         await RunAsDefaultUserAsync();
         var cookbookId = await CreateCookbookWithCover();
-        var link = await SendAsync(new CreateInvitationTokenCommand(cookbookId));
+        var link = await OkValueAsync<InvitationTokenDto>(new CreateInvitationTokenCommand(cookbookId));
 
-        var preview = await SendAsync(new GetInvitationTokenQuery(link.Token));
+        var preview = await OkValueAsync<InvitationDto>(new GetInvitationTokenQuery(link.Token));
 
         Assert.That(preview.CookbookImage, Is.EqualTo(ExpectedImageUrl()));
     }
@@ -43,7 +44,7 @@ public class WhenCookbookCoverIsUploaded : BaseTestFixture
     }
 
     private static Task<Guid> CreateCookbookWithCover() =>
-        SendAsync(new CreateCookbookCommand(Title: "Family Recipes", Image: ExpectedImageUrl()));
+        OkValueAsync<Guid>(new CreateCookbookCommand(Title: "Family Recipes", Image: ExpectedImageUrl()));
 
     private static string ExpectedImageUrl() => GetImageBaseUrl() + ImageFile;
 }

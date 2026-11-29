@@ -3,6 +3,7 @@ using SharedCookbook.Infrastructure.Data;
 using SharedCookbook.Infrastructure.Identity;
 using SharedCookbook.Application.Common.Mediator;
 using SharedCookbook.Application.Images.Commands.CreateImages;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -46,6 +47,24 @@ public class Testing
         var mediator = scope.ServiceProvider.GetRequiredService<ISender>();
 
         return await mediator.Send(request);
+    }
+
+    internal static async Task AssertStatusAsync(IRequest<IResult> request, int statusCode)
+    {
+        var result = await SendAsync(request);
+        if (statusCode == StatusCodes.Status403Forbidden && result.GetType().Name == "ForbidHttpResult")
+            return;
+
+        Assert.That((result as IStatusCodeHttpResult)?.StatusCode, Is.EqualTo(statusCode));
+    }
+
+    internal static async Task<T> OkValueAsync<T>(IRequest<IResult> request)
+    {
+        var result = await SendAsync(request);
+        if (result is IValueHttpResult<T> valueResult && valueResult.Value is not null)
+            return valueResult.Value;
+
+        throw new InvalidOperationException($"Expected a {typeof(T).Name} result, got {result.GetType().Name}.");
     }
 
     internal static async Task SendAsync(IBaseRequest request)
@@ -201,14 +220,14 @@ public class Testing
     
     internal static async Task<Guid> CreateSimpleRecipe()
     {
-        Guid cookbookId = await SendAsync(new CreateCookbookCommand(Title: TestData.AnyNonEmptyString));
+        Guid cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: TestData.AnyNonEmptyString));
 
         var command = new CreateRecipeCommand
         {
             Recipe = RecipeTestData.GetSimpleCreateRecipeDto(cookbookId),
         };
 
-        return await SendAsync(command);
+        return await OkValueAsync<Guid>(command);
     }
 
     internal static string  GetImageBaseUrl()

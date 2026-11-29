@@ -27,7 +27,7 @@ public class DeleteAccountTests : BaseTestFixture
     public async Task ShouldDeletePrivateCookbook()
     {
         await RunAsUserAsync(OwnerEmail, Password, []);
-        var cookbookId = await SendAsync(new CreateCookbookCommand(Title: "Solo"));
+        var cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: "Solo"));
 
         await SendAsync(new DeleteAccountCommand());
 
@@ -92,7 +92,7 @@ public class DeleteAccountTests : BaseTestFixture
     private static async Task<Guid> CreateSharedCookbookAsync()
     {
         await RunAsUserAsync(OwnerEmail, Password, []);
-        var cookbookId = await SendAsync(new CreateCookbookCommand(Title: "Shared"));
+        var cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: "Shared"));
         var memberId = await RunAsUserAsync(MemberEmail, Password, []);
         await AddAsync(CookbookMembership.NewDefault(cookbookId, memberId, "Member"));
         await RunAsExistingUserAsync(OwnerEmail);
@@ -102,7 +102,7 @@ public class DeleteAccountTests : BaseTestFixture
     private static async Task<Guid> CreateSharedRecipeAsync()
     {
         var cookbookId = await CreateSharedCookbookAsync();
-        return await SendAsync(new CreateRecipeCommand
+        return await OkValueAsync<Guid>(new CreateRecipeCommand
         {
             Recipe = RecipeTestData.GetSimpleCreateRecipeDto(cookbookId),
         });

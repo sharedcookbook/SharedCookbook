@@ -1,12 +1,17 @@
-﻿namespace SharedCookbook.Application.Users.Queries;
+﻿using Microsoft.AspNetCore.Http;
 
-public record GetDisplayNameQuery : IRequest<DisplayNameDto>;
+namespace SharedCookbook.Application.Users.Queries;
+
+public record GetDisplayNameQuery : IRequest<IResult>;
 
 public class GetDisplayNameQueryHandler(IUser user, IIdentityService identityService)
-    : IRequestHandler<GetDisplayNameQuery, DisplayNameDto>
+    : IRequestHandler<GetDisplayNameQuery, IResult>
 {
-    public async Task<DisplayNameDto> Handle(GetDisplayNameQuery query, CancellationToken ct = default)
-        => new(await identityService.GetDisplayNameAsync(
-            user.Id ?? throw new UnauthorizedAccessException(),
-            ct) ?? "");
+    public async Task<IResult> Handle(GetDisplayNameQuery query, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
+
+        var name = await identityService.GetDisplayNameAsync(user.Id, ct) ?? "";
+        return Results.Ok(new DisplayNameDto(name));
+    }
 }

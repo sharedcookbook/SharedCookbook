@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using SharedCookbook.Application.Common.Mappings;
 using SharedCookbook.Application.Images.Commands.CreateImages;
@@ -6,7 +7,7 @@ using SharedCookbook.Domain.ValueObjects;
 
 namespace SharedCookbook.Application.Recipes.Commands.CreateRecipe;
 
-public sealed record CreateRecipeCommand : IRequest<Guid>
+public sealed record CreateRecipeCommand : IRequest<IResult>
 {
     public required CreateRecipeDto Recipe { get; init; }
 }
@@ -15,17 +16,17 @@ public sealed class CreateRecipeCommandHandler(
     IApplicationDbContext context,
     IOptions<ImageUploadOptions> options,
     IUser user)
-    : IRequestHandler<CreateRecipeCommand, Guid>
+    : IRequestHandler<CreateRecipeCommand, IResult>
 {
-    public async Task<Guid> Handle(CreateRecipeCommand command, CancellationToken ct = default)
+    public async Task<IResult> Handle(CreateRecipeCommand command, CancellationToken ct = default)
     {
-        ArgumentNullException.ThrowIfNull(user.Id);
+        // checks
+        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
 
-        var actorMembership = await context.CookbookMemberships.FindForUserAsync(
-            command.Recipe.CookbookId, user.Id, ct) ?? throw new ForbiddenAccessException();
+        var actorMembership = await context.CookbookMemberships.FindForUserAsync(command.Recipe.CookbookId, user.Id, ct);
+        if (actorMembership is null || !actorMembership.CanAddRecipe) return Results.Forbid();
 
-        if (!actorMembership.CanAddRecipe) throw new ForbiddenAccessException();
-
+        // write
         var entity = new Recipe
         {
             Title = command.Recipe.Title,
@@ -62,6 +63,6 @@ public sealed class CreateRecipeCommandHandler(
 
         await context.SaveChangesAsync(ct);
 
-        return entity.Id;
+        return Results.Ok(entity.Id);
     }
 }

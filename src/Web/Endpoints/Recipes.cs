@@ -86,7 +86,7 @@ public class Recipes : EndpointGroupBase
                 .ProducesProblem(StatusCodes.Status429TooManyRequests);
     }
 
-    private static Task<RecipeDetailedDto> GetById(
+    private static Task<IResult> GetById(
         ISender sender,
         [AsParameters] GetRecipeQuery query,
         CancellationToken ct = default) =>
@@ -97,7 +97,7 @@ public class Recipes : EndpointGroupBase
         [AsParameters] GetRecipesQuery query,
         CancellationToken ct = default) => sender.Send(query, ct);
 
-    private static Task<Guid> Create(
+    private static Task<IResult> Create(
         ISender sender,
         [FromBody] CreateRecipeCommand command,
         CancellationToken ct = default) =>
@@ -110,21 +110,14 @@ public class Recipes : EndpointGroupBase
         CancellationToken ct = default)
     {
         if (id != command.Recipe.Id) return Results.BadRequest();
-        await sender.Send(command, ct);
-        return Results.NoContent();
+        return await sender.Send(command, ct);
     }
 
-    private static async Task<IResult> Delete(ISender sender, [FromRoute] Guid id, CancellationToken ct = default)
-    {
-        await sender.Send(new DeleteRecipeCommand(id), ct);
-        return Results.NoContent();
-    }
+    private static Task<IResult> Delete(ISender sender, [FromRoute] Guid id, CancellationToken ct = default)
+        => sender.Send(new DeleteRecipeCommand(id), ct);
 
-    private static async Task<IResult> RecordMade(ISender sender, [FromRoute] Guid id, CancellationToken ct = default)
-    {
-        await sender.Send(new RecordRecipeMadeCommand(id), ct);
-        return Results.NoContent();
-    }
+    private static Task<IResult> RecordMade(ISender sender, [FromRoute] Guid id, CancellationToken ct = default)
+        => sender.Send(new RecordRecipeMadeCommand(id), ct);
 
     private static Task<CreateRecipeDto> ParseFromImage(
         ISender sender,
@@ -132,7 +125,7 @@ public class Recipes : EndpointGroupBase
         CancellationToken ct = default) =>
         sender.Send(new ParseRecipeFromImageCommand(file), ct);
 
-    private static Task<CreateRecipeDto> ParseFromUrl(
+    private static Task<IResult> ParseFromUrl(
         ISender sender,
         [FromBody] ParseRecipeFromUrlCommand command,
         CancellationToken ct = default) =>

@@ -1,11 +1,13 @@
-﻿namespace SharedCookbook.Application.InvitationTokens.Commands.CreateInvitationToken;
+﻿using Microsoft.AspNetCore.Http;
 
-public sealed record CreateInvitationTokenCommand(Guid CookbookId) : IRequest<InvitationTokenDto>;
+namespace SharedCookbook.Application.InvitationTokens.Commands.CreateInvitationToken;
+
+public sealed record CreateInvitationTokenCommand(Guid CookbookId) : IRequest<IResult>;
 
 public sealed class CreateInvitationTokenCommandHandler(IApplicationDbContext context, IInvitationTokenFactory factory)
-    : IRequestHandler<CreateInvitationTokenCommand, InvitationTokenDto>
+    : IRequestHandler<CreateInvitationTokenCommand, IResult>
 {
-    public async Task<InvitationTokenDto> Handle(CreateInvitationTokenCommand command, CancellationToken ct = default)
+    public async Task<IResult> Handle(CreateInvitationTokenCommand command, CancellationToken ct = default)
     {
         var mintedToken = factory.Mint();
         var issuedToken = InvitationToken.IssueNewToken(mintedToken.HashDetails, command.CookbookId);
@@ -13,8 +15,8 @@ public sealed class CreateInvitationTokenCommandHandler(IApplicationDbContext co
         await context.InvitationTokens.AddAsync(issuedToken, ct);
         await context.SaveChangesAsync(ct);
 
-        string token = new TokenLink(issuedToken.PublicId, mintedToken.InviteToken);
+        string token = new TokenLink(issuedToken.PublicId, mintedToken.InviteToken).ToString();
 
-        return new InvitationTokenDto(token);
+        return Results.Ok(new InvitationTokenDto(token));
     }
 }

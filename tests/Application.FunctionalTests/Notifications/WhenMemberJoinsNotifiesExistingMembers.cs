@@ -22,14 +22,14 @@ public class WhenMemberJoinsNotifiesExistingMembers : BaseTestFixture
     {
         // Owner creates cookbook
         var ownerUserId = await RunAsDefaultUserAsync();
-        var cookbookId = await SendAsync(new CreateCookbookCommand(Title: TestData.AnyNonEmptyString));
+        var cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: TestData.AnyNonEmptyString));
 
         // Create another user who will be invited
         await RunAsUserAsync("invitee@test.local", "Testing1234!", []);
 
         // Owner creates invitation for the invitee
         await RunAsExistingUserAsync("test@local");
-        var invitationId = await SendAsync(new CreateInvitationCommand(
+        var invitationId = await OkValueAsync<Guid>(new CreateInvitationCommand(
             CookbookId: cookbookId,
             Email: "invitee@test.local"));
 

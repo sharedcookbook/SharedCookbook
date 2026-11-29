@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using SharedCookbook.Application.Cookbooks.Commands.UpdateCookbook;
 
 namespace SharedCookbook.Application.FunctionalTests.Cookbooks.Commands.Permissions;
@@ -18,10 +19,10 @@ public class WhenContributorUpdatesCookbook : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new UpdateCookbookCommand(_cookbookId, Title: "Updated Title")),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new UpdateCookbookCommand(_cookbookId, Title: "Updated Title"),
+            StatusCodes.Status403Forbidden);
 }
 
 public class WhenNonMemberUpdatesCookbook : BaseTestFixture
@@ -37,8 +38,8 @@ public class WhenNonMemberUpdatesCookbook : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new UpdateCookbookCommand(_cookbookId, Title: "Updated Title")),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(
+            new UpdateCookbookCommand(_cookbookId, Title: "Updated Title"),
+            StatusCodes.Status403Forbidden);
 }

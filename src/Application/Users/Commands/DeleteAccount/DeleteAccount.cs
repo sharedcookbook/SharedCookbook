@@ -4,6 +4,7 @@ namespace SharedCookbook.Application.Users.Commands.DeleteAccount;
 
 public sealed record DeleteAccountCommand : IRequest;
 
+// TODO clean up this unholy mess
 public sealed class DeleteAccountCommandHandler(
     IApplicationDbContext context,
     IIdentityService identityService,
@@ -14,19 +15,18 @@ public sealed class DeleteAccountCommandHandler(
     public async Task Handle(DeleteAccountCommand request, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(user.Id);
-        var userId = user.Id;
 
-        await PromoteSharedCookbookOwnersAsync(userId, ct);
-        await DeletePrivateCookbooksAsync(userId, ct);
-        await DetachSharedContentAsync(userId, ct);
+        await PromoteSharedCookbookOwnersAsync(user.Id, ct);
+        await DeletePrivateCookbooksAsync(user.Id, ct);
+        await DetachSharedContentAsync(user.Id, ct);
 
-        var result = await identityService.DeleteUserAsync(userId, ct);
+        var result = await identityService.DeleteUserAsync(user.Id, ct);
         if (result.Succeeded)
             return;
 
         logger.LogWarning(
             "DeleteAccount failed for {UserId}: {Errors}",
-            userId,
+            user.Id,
             string.Join("; ", result.Errors));
 
         throw new Common.Exceptions.ValidationException(

@@ -1,4 +1,5 @@
 using SharedCookbook.Application.Recipes.Commands.CreateRecipe;
+using Microsoft.AspNetCore.Http;
 using SharedCookbook.Application.Recipes.Commands.DeleteRecipe;
 using SharedCookbook.Domain.Entities;
 using SharedCookbook.Tests.Shared;
@@ -18,7 +19,7 @@ public class WhenContributorDeletesOwnRecipe : BaseTestFixture
     {
         var context = await CreateWithContributor();
         await ActAsContributor();
-        _recipeId = await SendAsync(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(context.CookbookId) });
+        _recipeId = await OkValueAsync<Guid>(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(context.CookbookId) });
     }
 
     [Test]
@@ -45,10 +46,8 @@ public class WhenContributorDeletesRecipe : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new DeleteRecipeCommand(_recipeId)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(new DeleteRecipeCommand(_recipeId), StatusCodes.Status403Forbidden);
 }
 
 public class WhenNonMemberDeletesRecipe : BaseTestFixture
@@ -64,8 +63,6 @@ public class WhenNonMemberDeletesRecipe : BaseTestFixture
     }
 
     [Test]
-    public void ShouldThrowForbiddenAccessException() =>
-        Assert.That(
-            () => SendAsync(new DeleteRecipeCommand(_recipeId)),
-            Throws.TypeOf<ForbiddenAccessException>());
+    public async Task ShouldThrowForbiddenAccessException() =>
+        await AssertStatusAsync(new DeleteRecipeCommand(_recipeId), StatusCodes.Status403Forbidden);
 }

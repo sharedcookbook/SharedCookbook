@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using SharedCookbook.Application.Common.Mappings;
 using SharedCookbook.Application.Images.Commands.CreateImages;
@@ -6,27 +7,26 @@ using SharedCookbook.Domain.ValueObjects;
 
 namespace SharedCookbook.Application.Recipes.Commands.UpdateRecipe;
 
-public sealed record UpdateRecipeCommand(UpdateRecipeDto Recipe) : IRequest<Guid>;
+public sealed record UpdateRecipeCommand(UpdateRecipeDto Recipe) : IRequest<IResult>;
 
 public sealed class UpdateRecipeCommandHandler(
     IApplicationDbContext context,
     IOptions<ImageUploadOptions> options,
     IUser user)
-    : IRequestHandler<UpdateRecipeCommand, Guid>
+    : IRequestHandler<UpdateRecipeCommand, IResult>
 {
-    public async Task<Guid> Handle(UpdateRecipeCommand command, CancellationToken ct = default)
+    public async Task<IResult> Handle(UpdateRecipeCommand command, CancellationToken ct = default)
     {
-        ArgumentNullException.ThrowIfNull(user.Id);
+        // checks
+        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
 
-        var recipe = await context.Recipes
-                         .FirstOrDefaultAsync(recipe => recipe.Id == command.Recipe.Id, ct)
-                     ?? throw new NotFoundException(key: command.Recipe.Id.ToString(), nameof(Recipe));
+        var recipe = await context.Recipes .FirstOrDefaultAsync(recipe => recipe.Id == command.Recipe.Id, ct);
+        if (recipe is null) return Results.NotFound();
 
         var actorMembership = await context.CookbookMemberships.FindForUserAsync(recipe.CookbookId, user.Id, ct);
+        if (actorMembership is null || !actorMembership.CanUpdateRecipe(recipe)) return Results.Forbid();
 
-        if (actorMembership is null || !actorMembership.CanUpdateRecipe(recipe))
-            throw new ForbiddenAccessException();
-
+        // write
         recipe.Title = command.Recipe.Title;
         recipe.Summary = command.Recipe.Summary;
         recipe.Thumbnail = command.Recipe.Thumbnail;
@@ -66,6 +66,6 @@ public sealed class UpdateRecipeCommandHandler(
 
         await context.SaveChangesAsync(ct);
 
-        return recipe.Id;
+        return Results.NoContent();
     }
 }

@@ -30,25 +30,22 @@ public class InvitationTokens : EndpointGroupBase
             .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
-    private static Task<InvitationDto> Single(
+    private static Task<IResult> Single(
         ISender sender,
         [FromRoute] string token,
         CancellationToken ct = default) =>
         sender.Send(new GetInvitationTokenQuery(token), ct);
 
-    private static Task<InvitationTokenDto> Create(
+    private static Task<IResult> Create(
         ISender sender,
         [FromBody] CreateInvitationTokenCommand command,
         CancellationToken ct = default) =>
         sender.Send(command, ct);
 
-    private static async Task<IResult> Update(
+    private static Task<IResult> Update(
         ISender sender,
         [FromRoute] string token,
         [FromBody] UpdateInvitationTokenCommand command,
-        CancellationToken ct = default)
-    {
-        await sender.Send(command, ct);
-        return Results.NoContent();
-    }
+        CancellationToken ct = default) =>
+        sender.Send(command, ct);
 }

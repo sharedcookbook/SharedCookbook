@@ -23,9 +23,9 @@ public class InvitationAcceptanceTests : BaseTestFixture
 
         var invitation = await SingleAsync<CookbookInvitation>(i =>
             i.CookbookId == cookbook.Id && i.RecipientPersonId == userId);
-        Guid invitationId = await SendAsync(new UpdateInvitationCommand(invitation.Id, InvitationStatus.Accepted));
+        await SendAsync(new UpdateInvitationCommand(invitation.Id, InvitationStatus.Accepted));
 
-        var updatedInvitation = await FindAsync<CookbookInvitation>(invitationId);
+        var updatedInvitation = await FindAsync<CookbookInvitation>(invitation.Id);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(updatedInvitation, Is.Not.Null);
