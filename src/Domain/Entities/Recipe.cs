@@ -38,11 +38,11 @@ public sealed class Recipe : BaseAuditableEntity
 
     public RecipeNutrition? Nutrition { get; init; }
 
-    public ICollection<RecipeDirection> Directions { get; init; } = [];
+    public List<RecipeDirection> Directions { get; init; } = [];
 
-    public ICollection<IngredientSection> IngredientSections { get; init; } = [];
+    public List<IngredientSection> IngredientSections { get; init; } = [];
 
-    public ICollection<RecipeImage> Images { get; init; } = [];
+    public List<RecipeImage> Images { get; init; } = [];
 
     public struct Constraints
     {

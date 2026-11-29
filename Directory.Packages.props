@@ -4,9 +4,8 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <AspnetVersion>11.0.0</AspnetVersion>
     <MicrosoftExtensionsVersion>11.0.0</MicrosoftExtensionsVersion>
-    <!-- Npgsql has no stable EF Core 11 provider yet. EF Core and every package that depends on it
-         (the *.EntityFrameworkCore integrations below) stay on 10.x until it ships. -->
-    <EfcoreVersion>10.0.15</EfcoreVersion>
+    <!-- Keep EF Core and Npgsql.EntityFrameworkCore.PostgreSQL on the same major. -->
+    <EfcoreVersion>11.0.0</EfcoreVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AWSSDK.S3" Version="4.1.2.1" />
@@ -25,7 +24,7 @@
     <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.23.0" />
     <!-- Patched override for transitive Microsoft.OpenApi from Microsoft.AspNetCore.OpenApi (see Web.csproj). -->
     <PackageVersion Include="Microsoft.OpenApi" Version="3.11.1" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <PackageVersion Include="OpenAI" Version="2.15.0" />
     <PackageVersion Include="SixLabors.ImageSharp" Version="4.1.4" />
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />

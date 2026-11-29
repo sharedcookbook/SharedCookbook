@@ -78,39 +78,48 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
         builder.Navigation(recipe => recipe.DietaryTags).IsRequired();
         builder.Navigation(recipe => recipe.MealTypes).IsRequired();
 
-        // Directions, Images, IngredientSections, and Nutrition are stored as jsonb columns
-        // on the recipe row, eliminating the need for joins on every recipe read.
-        builder.OwnsMany(recipe => recipe.Directions, directions =>
+        // Directions, Images, IngredientSections, and Nutrition are jsonb columns on the recipe row.
+        // Complex types avoid the EF 11 warning for owned entities stored in JSON.
+        // Optional so existing null columns stay nullable instead of becoming NOT NULL with a default of [].
+        builder.ComplexCollection(recipe => recipe.Directions, directions =>
         {
             directions.ToJson("directions");
-            directions.Property(d => d.Text).HasMaxLength(RecipeDirection.Constraints.TextMaxLength);
+            directions.HasColumnType("jsonb");
+            directions.IsRequired(false);
+            directions.Property(d => d.Text);
             directions.Property(d => d.Ordinal);
-            directions.Property(d => d.Image).HasMaxLength(RecipeDirection.Constraints.ImageMaxLength);
+            directions.Property(d => d.Image);
         });
 
-        builder.OwnsMany(recipe => recipe.Images, images =>
+        builder.ComplexCollection(recipe => recipe.Images, images =>
         {
             images.ToJson("images");
-            images.Property(i => i.Name).HasMaxLength(RecipeImage.Constraints.NameMaxLength);
+            images.HasColumnType("jsonb");
+            images.IsRequired(false);
+            images.Property(i => i.Name);
             images.Property(i => i.Ordinal);
         });
 
-        builder.OwnsMany(recipe => recipe.IngredientSections, sections =>
+        builder.ComplexCollection(recipe => recipe.IngredientSections, sections =>
         {
             sections.ToJson("ingredient_sections");
-            sections.Property(s => s.Title).HasMaxLength(IngredientSection.Constraints.TitleMaxLength);
+            sections.HasColumnType("jsonb");
+            sections.IsRequired(false);
+            sections.Property(s => s.Title);
             sections.Property(s => s.Ordinal);
-            sections.OwnsMany(s => s.Ingredients, ingredients =>
+            sections.ComplexCollection(s => s.Ingredients, ingredients =>
             {
-                ingredients.Property(i => i.Name).HasMaxLength(RecipeIngredient.Constraints.NameMaxLength);
+                ingredients.Property(i => i.Name);
                 ingredients.Property(i => i.Ordinal);
                 ingredients.Property(i => i.Optional);
             });
         });
 
-        builder.OwnsOne(recipe => recipe.Nutrition, nutrition =>
+        builder.ComplexProperty(recipe => recipe.Nutrition, nutrition =>
         {
             nutrition.ToJson("nutrition");
+            nutrition.HasColumnType("jsonb");
+            nutrition.IsRequired(false);
             nutrition.Property(n => n.Calories);
             nutrition.Property(n => n.Protein);
             nutrition.Property(n => n.Fat);

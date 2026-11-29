@@ -14,7 +14,7 @@ public sealed class IngredientSection : ValueObject
 
     public required int Ordinal { get; init; }
 
-    public ICollection<RecipeIngredient> Ingredients { get; init; } = [];
+    public List<RecipeIngredient> Ingredients { get; init; } = [];
 
     public struct Constraints
     {
