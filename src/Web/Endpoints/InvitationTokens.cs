@@ -19,7 +19,8 @@ public class InvitationTokens : EndpointGroupBase
             .RequireAuthorization()
             .Produces<InvitationTokenDto>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesValidationProblem();
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 
         builder.MapPut(Update, pattern: "{token}")
             .RequireAuthorization()
