@@ -23,7 +23,7 @@ Endpoint: `POST /api/recipes/parse-from-voice` in [Recipes.cs](../../src/Web/End
 | HTTP endpoint | [src/Web/Endpoints/Recipes.cs](../../src/Web/Endpoints/Recipes.cs) |
 | Command | [src/Application/RecipeDrafting/Commands/ParseRecipeFromVoice/](../../src/Application/RecipeDrafting/Commands/ParseRecipeFromVoice/) |
 | OpenAI client + prompt | [OpenAiRecipeParser.cs](../../src/Infrastructure/Ai/OpenAiRecipeParser.cs) |
-| Config (`ApiKey`, `Model`) | `AiRecipeParserOptions` - default model `gpt-4o-mini`; [DependencyInjection.cs](../../src/Infrastructure/DependencyInjection.cs), secrets in [fly.md](../deploy/fly.md#secrets) |
+| Config (`ApiKey`, `Model`) | `AiRecipeParserOptions` - default model `gpt-6-luna`; [DependencyInjection.cs](../../src/Infrastructure/DependencyInjection.cs), secrets in [fly.md](../deploy/fly.md#secrets) |
 | Rate limit -> 429 | `RateLimitExceededException` in parser; handled in [CustomExceptionHandler.cs](../../src/Web/Infrastructure/CustomExceptionHandler.cs) |
 
 The system prompt and mapping logic live in `OpenAiRecipeParser` and shared `OpenAiRecipeParsing` — that is the place to change behavior (e.g. stricter “is this a recipe?” checks). Photo parsing uses the same JSON schema via [OpenAiRecipeImageParser](../../src/Infrastructure/Ai/OpenAiRecipeImageParser.cs); see [recipe-from-photo.md](./recipe-from-photo.md).

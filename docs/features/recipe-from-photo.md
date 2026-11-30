@@ -33,7 +33,7 @@ Validation: [ParseRecipeFromImageCommandValidator.cs](../../src/Application/Reci
 | Command | [src/Application/RecipeDrafting/Commands/ParseRecipeFromImage/](../../src/Application/RecipeDrafting/Commands/ParseRecipeFromImage/) |
 | OpenAI client + prompt | [OpenAiRecipeImageParser.cs](../../src/Infrastructure/Ai/OpenAiRecipeImageParser.cs) |
 | Shared JSON schema + mapping | [OpenAiRecipeParsing.cs](../../src/Infrastructure/Ai/OpenAiRecipeParsing.cs) |
-| Config (`ApiKey`, `Model`) | `AiRecipeParserOptions` — default model `gpt-4o-mini` (vision-capable); [DependencyInjection.cs](../../src/Infrastructure/DependencyInjection.cs), secrets in [fly.md](../deploy/fly.md#secrets) |
+| Config (`ApiKey`, `Model`) | `AiRecipeParserOptions` — default model `gpt-6-luna` (vision-capable); [DependencyInjection.cs](../../src/Infrastructure/DependencyInjection.cs), secrets in [fly.md](../deploy/fly.md#secrets) |
 | Rate limit → 429 | `RateLimitExceededException` in parser; handled in [CustomExceptionHandler.cs](../../src/Web/Infrastructure/CustomExceptionHandler.cs) |
 
 The image parser uses a vision-specific system prompt. Shared retry logic, JSON schema, and DTO mapping live in `OpenAiRecipeParsing` alongside the voice parser.
@@ -43,7 +43,7 @@ The image parser uses a vision-specific system prompt. Shared retry logic, JSON 
 - **OpenAI API key** required; same key/model as voice parsing.
 - **429 from OpenAI** is translated to “too many requests” for the client — distinct from the app’s own [rate limiter](../../src/Web/Infrastructure/RateLimiterExtension.cs) on HTTP.
 - No native OCR dependencies in the Docker image (Tesseract/Leptonica removed).
-- Default model `gpt-4o-mini` supports vision; use a vision-capable model if you override `AiRecipeParserOptions__Model`.
+- Default model `gpt-6-luna` supports vision; use a vision-capable model if you override `AiRecipeParserOptions__Model`.
 
 ## Related imports
 

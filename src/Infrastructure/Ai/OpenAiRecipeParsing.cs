@@ -65,6 +65,7 @@ internal static class OpenAiRecipeParsing
         PropertyNameCaseInsensitive = true,
     };
 
+#pragma warning disable OPENAI001 // ReasoningEffortLevel is experimental
     private static readonly ChatCompletionOptions CompletionOptions = new()
     {
         ResponseFormat = ChatResponseFormat.CreateJsonSchemaFormat(
@@ -73,7 +74,9 @@ internal static class OpenAiRecipeParsing
             null,
             true),
         Temperature = 0,
+        ReasoningEffortLevel = ChatReasoningEffortLevel.None,
     };
+#pragma warning restore OPENAI001
 
     internal static async Task<CreateRecipeDto> CompleteChatAsync(
         ChatClient chatClient,

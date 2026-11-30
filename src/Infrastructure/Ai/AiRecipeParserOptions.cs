@@ -6,5 +6,5 @@ public sealed class AiRecipeParserOptions
 
     public required string ApiKey { get; init; }
 
-    public string Model { get; init; } = "gpt-4o-mini";
+    public string Model { get; init; } = "gpt-6-luna";
 }
