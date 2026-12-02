@@ -14,7 +14,7 @@ public static class RateLimitPolicyNames
     public const string ImageUploadDaily = nameof(ImageUploadDaily);
 
     /// <summary>
-    /// Per-client limit on Identity endpoints that send email (register, resend, forgot password).
+    /// Identity routes. Email-sending and login routes use separate windows.
     /// </summary>
-    public const string AccountEmail = nameof(AccountEmail);
+    public const string Identity = nameof(Identity);
 }

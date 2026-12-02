@@ -15,6 +15,17 @@ Both must pass (chained). Hard-coded, not configurable.
 
 **Partition:** authenticated user id → client IP → `"anonymous"`. See [RateLimitPartitionKeys.cs](../../src/Web/Infrastructure/RateLimiting/RateLimitPartitionKeys.cs).
 
+## Identity (`Identity`)
+
+One policy on the Identity API group and on `POST /api/Users/login-external`. The path picks the window. Other identity routes pass through to the global limiter.
+
+| Routes | Window | Config |
+|--------|--------|--------|
+| `/login`, `/refresh`, `/login-external` | 10 per 5 minutes | `LoginRateLimit` |
+| `/register`, `/resendConfirmationEmail`, `/forgotPassword` | 10 per 15 minutes | `AccountEmailRateLimit` |
+
+[IdentityRateLimiterPolicy.cs](../../src/Web/Infrastructure/RateLimiting/IdentityRateLimiterPolicy.cs)
+
 ## Daily policies
 
 24-hour fixed window per partition. Separate counters — parse limits don't affect uploads and vice versa.
@@ -58,7 +69,8 @@ Defaults apply when absent. Override per environment as needed.
 ```json
 {
   "RecipeParsingRateLimit": { "DailyLimit": 100, "FreeDailyLimit": 15 },
-  "ImageUploadRateLimit": { "DailyLimit": 100 }
+  "ImageUploadRateLimit": { "DailyLimit": 100 },
+  "LoginRateLimit": { "PermitLimit": 10, "WindowMinutes": 5 }
 }
 ```
 

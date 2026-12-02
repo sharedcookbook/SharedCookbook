@@ -38,6 +38,7 @@ internal sealed class RateLimitWebApplicationFactory(DbConnection connection)
                 [$"{RecipeParsingRateLimitOptions.SectionName}:FreeDailyLimit"] = TestDailyLimit.ToString(),
                 [$"{ImageUploadRateLimitOptions.SectionName}:DailyLimit"] = TestDailyLimit.ToString(),
                 [$"{AccountEmailRateLimitOptions.SectionName}:PermitLimit"] = TestDailyLimit.ToString(),
+                [$"{LoginRateLimitOptions.SectionName}:PermitLimit"] = TestDailyLimit.ToString(),
             });
         });
 

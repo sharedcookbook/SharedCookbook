@@ -31,12 +31,13 @@ public class Users : EndpointGroupBase
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         builder.MapPost(LoginExternal, pattern: "/login-external")
+            .RequireRateLimiting(RateLimitPolicyNames.Identity)
             .Produces<AccessTokenResponse>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesValidationProblem();
 
         builder.MapIdentityApi<ApplicationUser>()
-            .RequireRateLimiting(RateLimitPolicyNames.AccountEmail);
+            .RequireRateLimiting(RateLimitPolicyNames.Identity);
     }
 
     private static Task<IResult> LoginExternal(

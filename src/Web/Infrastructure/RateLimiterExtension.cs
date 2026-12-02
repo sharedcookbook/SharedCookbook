@@ -19,16 +19,19 @@ public static class RateLimiterExtension
         builder.Services.Configure<AccountEmailRateLimitOptions>(
             builder.Configuration.GetSection(AccountEmailRateLimitOptions.SectionName));
 
+        builder.Services.Configure<LoginRateLimitOptions>(
+            builder.Configuration.GetSection(LoginRateLimitOptions.SectionName));
+
         builder.Services.AddSingleton<RecipeParsingDailyRateLimiterPolicy>();
         builder.Services.AddSingleton<ImageUploadDailyRateLimiterPolicy>();
-        builder.Services.AddSingleton<AccountEmailRateLimiterPolicy>();
+        builder.Services.AddSingleton<IdentityRateLimiterPolicy>();
 
         builder.Services.AddRateLimiter(options =>
         {
             options.OnRejected = RateLimiterRejectionHandler.RejectAsync;
             options.AddPolicy<string, RecipeParsingDailyRateLimiterPolicy>(RateLimitPolicyNames.RecipeParsingDaily);
             options.AddPolicy<string, ImageUploadDailyRateLimiterPolicy>(RateLimitPolicyNames.ImageUploadDaily);
-            options.AddPolicy<string, AccountEmailRateLimiterPolicy>(RateLimitPolicyNames.AccountEmail);
+            options.AddPolicy<string, IdentityRateLimiterPolicy>(RateLimitPolicyNames.Identity);
             options.GlobalLimiter = GlobalRequestRateLimiter.Create();
         });
     }
