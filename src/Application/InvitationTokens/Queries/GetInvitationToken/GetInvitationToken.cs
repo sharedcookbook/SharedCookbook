@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
+using SharedCookbook.Application.Common.Security;
 using SharedCookbook.Application.Images.Commands.CreateImages;
 
 namespace SharedCookbook.Application.InvitationTokens.Queries.GetInvitationToken;
 
-public record GetInvitationTokenQuery(string Token) : IRequest<IResult>;
+public record GetInvitationTokenQuery([property: RedactLog] string Token) : IRequest<IResult>;
 
 public class GetInvitationPreviewQueryHandler(
     IApplicationDbContext context,

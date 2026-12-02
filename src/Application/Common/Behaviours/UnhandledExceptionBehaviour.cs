@@ -16,7 +16,7 @@ public class UnhandledExceptionBehaviour<TRequest, TResponse>(ILogger<TRequest> 
             var requestName = typeof(TRequest).Name;
 
             logger.LogError(ex, message: "SharedCookbook Request: Unhandled Exception for Request {Name} {@Request}",
-                requestName, request);
+                requestName, RequestLog.For(request));
 
             throw;
         }

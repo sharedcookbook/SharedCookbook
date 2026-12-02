@@ -1,9 +1,12 @@
 ﻿using Microsoft.AspNetCore.Http;
+using SharedCookbook.Application.Common.Security;
 using SharedCookbook.Application.InvitationTokens.Queries.GetInvitationToken;
 
 namespace SharedCookbook.Application.InvitationTokens.Commands.UpdateInvitationToken;
 
-public sealed record UpdateInvitationTokenCommand(string Token, InvitationStatus NewStatus) : IRequest<IResult>;
+public sealed record UpdateInvitationTokenCommand(
+    [property: RedactLog] string Token,
+    InvitationStatus NewStatus) : IRequest<IResult>;
 
 public sealed class UpdateInvitationTokenCommandHandler(
     IApplicationDbContext context,

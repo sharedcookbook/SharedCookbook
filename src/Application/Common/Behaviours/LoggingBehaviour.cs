@@ -16,6 +16,6 @@ public class LoggingBehaviour<TRequest>(ILogger<TRequest> logger, IUser user, II
             userName = await identityService.GetUserNameAsync(userId, ct);
 
         _logger.LogInformation("Request: {Name} {@UserId} {@UserName} {@Request}",
-            requestName, userId, userName, request);
+            requestName, userId, userName, RequestLog.For(request));
     }
 }

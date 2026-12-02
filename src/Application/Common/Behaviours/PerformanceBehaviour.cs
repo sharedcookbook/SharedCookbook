@@ -33,7 +33,7 @@ public class PerformanceBehaviour<TRequest, TResponse>(
 
         logger.LogWarning(
             "SharedCookbook Long Running Request: {Name} ({ElapsedMilliseconds} milliseconds, threshold {ThresholdMilliseconds} milliseconds) {@UserId} {@UserName} {@Request}",
-            requestName, elapsedMilliseconds, ThresholdMilliseconds, userId, userName, request);
+            requestName, elapsedMilliseconds, ThresholdMilliseconds, userId, userName, RequestLog.For(request));
 
         return response;
     }

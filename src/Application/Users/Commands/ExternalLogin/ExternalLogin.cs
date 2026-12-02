@@ -5,7 +5,9 @@ using SharedCookbook.Application.Common.Security;
 namespace SharedCookbook.Application.Users.Commands.ExternalLogin;
 
 [AllowAnonymous]
-public sealed record ExternalLoginCommand(ExternalLoginProvider Provider, string Token) : IRequest<Result<ClaimsPrincipal>>;
+public sealed record ExternalLoginCommand(
+    ExternalLoginProvider Provider,
+    [property: RedactLog] string Token) : IRequest<Result<ClaimsPrincipal>>;
 
 public sealed class ExternalLoginCommandHandler(
     IEnumerable<IExternalLoginProvider> providers,

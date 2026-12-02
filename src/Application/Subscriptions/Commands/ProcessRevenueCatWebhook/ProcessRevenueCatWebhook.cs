@@ -6,7 +6,7 @@ namespace SharedCookbook.Application.Subscriptions.Commands.ProcessRevenueCatWeb
 
 [AllowAnonymous]
 public sealed record ProcessRevenueCatWebhookCommand(
-    string AuthorizationHeader,
+    [property: RedactLog] string AuthorizationHeader,
     RevenueCatWebhookPayload? Payload)
     : IRequest<ProcessRevenueCatWebhookResult>;
 
