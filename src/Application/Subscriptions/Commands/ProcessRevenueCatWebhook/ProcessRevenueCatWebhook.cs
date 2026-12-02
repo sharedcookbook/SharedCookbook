@@ -30,7 +30,14 @@ public sealed class ProcessRevenueCatWebhookCommandHandler(
         ProcessRevenueCatWebhookCommand request,
         CancellationToken ct = default)
     {
-        if (!ValidateSharedSecret(request.AuthorizationHeader, webhookOptions.Value.SharedSecret))
+        string configuredSecret = webhookOptions.Value.SharedSecret;
+        if (string.IsNullOrWhiteSpace(configuredSecret))
+        {
+            logger.LogError("RevenueCat webhook rejected: shared secret is not configured");
+            return new ProcessRevenueCatWebhookResult(ProcessRevenueCatWebhookStatus.Unauthorized);
+        }
+
+        if (!string.Equals(request.AuthorizationHeader, configuredSecret, StringComparison.Ordinal))
         {
             logger.LogWarning("RevenueCat webhook rejected: invalid authorization header");
             return new ProcessRevenueCatWebhookResult(ProcessRevenueCatWebhookStatus.Unauthorized);
@@ -81,15 +88,6 @@ public sealed class ProcessRevenueCatWebhookCommandHandler(
         }
 
         return new ProcessRevenueCatWebhookResult(ProcessRevenueCatWebhookStatus.Ok);
-    }
-
-    private static bool ValidateSharedSecret(string authorizationHeader, string configuredSecret)
-    {
-        if (string.IsNullOrWhiteSpace(configuredSecret))
-            return true;
-
-        // RevenueCat sends the secret as a bare value in the Authorization header.
-        return authorizationHeader == configuredSecret;
     }
 
     /// <summary>

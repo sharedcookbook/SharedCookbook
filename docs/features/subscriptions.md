@@ -60,7 +60,7 @@ Source: [src/Web/Endpoints/Subscriptions.cs](../../src/Web/Endpoints/Subscriptio
 }
 ```
 
-Leave `SharedSecret` empty to skip webhook authentication in development.
+An empty `SharedSecret` rejects every webhook. Set it in every environment that should accept RevenueCat events.
 
 ## Operational notes
 

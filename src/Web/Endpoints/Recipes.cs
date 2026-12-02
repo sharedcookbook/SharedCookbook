@@ -29,7 +29,8 @@ public class Recipes : EndpointGroupBase
             .RequireAuthorization()
             .Produces<PaginatedList<RecipeBriefDto>>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesValidationProblem();
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         builder.MapPost(Create)
             .RequireAuthorization()
@@ -92,7 +93,7 @@ public class Recipes : EndpointGroupBase
         CancellationToken ct = default) =>
         sender.Send(query, ct);
 
-    private static Task<PaginatedList<RecipeBriefDto>> List(
+    private static Task<IResult> List(
         ISender sender,
         [AsParameters] GetRecipesQuery query,
         CancellationToken ct = default) => sender.Send(query, ct);

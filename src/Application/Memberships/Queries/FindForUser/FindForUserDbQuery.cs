@@ -11,6 +11,12 @@ internal static class FindForUserDbQuery
             => query
                 .ForCookbookAndUser(cookbookId, userId)
                 .SingleOrDefaultAsync(ct);
+        
+        internal Task<bool> IsMemberAsync(
+            Guid cookbookId,
+            string userId,
+            CancellationToken ct = default)
+            => query.ForCookbookAndUser(cookbookId, userId).AnyAsync(ct);
 
         private IQueryable<CookbookMembership> ForCookbookAndUser(Guid cookbookId, string userId) =>
             query.Where(membership =>

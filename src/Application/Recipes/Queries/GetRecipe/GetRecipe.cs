@@ -14,9 +14,11 @@ public sealed class GetRecipeQueryHandler(
 {
     public async Task<IResult> Handle(GetRecipeQuery request, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
-
-        var dto = await context.Recipes.GetDetailedDtoById(request.Id, options.Value.ImageBaseUrl, ct);
+        var dto = await context.Recipes.GetDetailedDtoById(
+            request.Id,
+            user.Id,
+            options.Value.ImageBaseUrl,
+            ct);
         if (dto is null) return Results.NotFound();
 
         dto.IsAuthor = IsCallerAuthorOfRecipe(user.Id, dto);
@@ -24,6 +26,6 @@ public sealed class GetRecipeQueryHandler(
         return Results.Ok(dto);
     }
     
-    private static bool IsCallerAuthorOfRecipe(string userId, RecipeDetailedDto recipe) =>
+    private static bool IsCallerAuthorOfRecipe(string? userId, RecipeDetailedDto recipe) =>
         !string.IsNullOrWhiteSpace(recipe.AuthorId) && string.Equals(recipe.AuthorId, userId, StringComparison.Ordinal);
 }

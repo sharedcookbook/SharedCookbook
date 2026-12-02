@@ -6,7 +6,7 @@ public sealed class RevenueCatWebhookOptions
 
     /// <summary>
     /// Shared secret configured in the RevenueCat dashboard (Webhooks → Authorization header value).
-    /// Leave empty to skip validation in development.
+    /// An empty value rejects every webhook.
     /// </summary>
     public string SharedSecret { get; set; } = string.Empty;
 }

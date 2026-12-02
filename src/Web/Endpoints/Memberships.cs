@@ -28,7 +28,8 @@ public class Memberships : EndpointGroupBase
             .RequireAuthorization()
             .Produces<PaginatedList<MembershipDto>>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesValidationProblem();
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         builder.MapPut(Update, pattern: "{id}")
             .RequireAuthorization()
@@ -59,7 +60,7 @@ public class Memberships : EndpointGroupBase
         CancellationToken ct = default) =>
         sender.Send(new GetMembershipByCookbookQuery(cookbookId), ct);
 
-    private static Task<PaginatedList<MembershipDto>> List(
+    private static Task<IResult> List(
         ISender sender,
         [AsParameters] GetMembershipsWithPaginationQuery query,
         CancellationToken ct = default) => sender.Send(query, ct);
