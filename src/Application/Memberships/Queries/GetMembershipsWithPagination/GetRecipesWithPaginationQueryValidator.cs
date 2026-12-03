@@ -11,6 +11,7 @@ public class GetMembershipsWithPaginationQueryValidator : AbstractValidator<GetM
             .GreaterThan(0).WithMessage("PageNumber at least greater than or equal to 1.");
 
         RuleFor(x => x.PageSize)
-            .GreaterThan(0).WithMessage("PageSize at least greater than or equal to 1.");
+            .InclusiveBetween(1, 500)
+            .WithMessage("PageSize must be between 1 and 500.");
     }
 }
