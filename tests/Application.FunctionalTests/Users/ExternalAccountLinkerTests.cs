@@ -77,19 +77,21 @@ public class WhenUnverifiedLoginMatchesExistingAccount : BaseTestFixture
     public void DoesNotLinkLogin() => Assert.That(_linkedUser, Is.Null);
 }
 
-public class WhenUnverifiedLoginHasNoAccount : BaseTestFixture
+public class WhenVerifiedLoginHasNoAccount : BaseTestFixture
 {
     private Result<string> _result = null!;
     private ApplicationUser? _linkedUser;
     private bool _hasPassword;
+    private bool _isEmailConfirmed;
 
     [OneTimeSetUp]
     public async Task OneTimeSetup()
     {
         await ResetState();
-        _result = await ExternalAccountLinkerTestData.LinkAsync(isEmailVerified: false);
+        _result = await ExternalAccountLinkerTestData.LinkAsync(isEmailVerified: true);
         _linkedUser = await ExternalAccountLinkerTestData.FindByLoginAsync();
         _hasPassword = await ExternalAccountLinkerTestData.HasPasswordAsync(_result.Value!);
+        _isEmailConfirmed = _linkedUser!.EmailConfirmed;
     }
 
     [Test]
@@ -100,6 +102,29 @@ public class WhenUnverifiedLoginHasNoAccount : BaseTestFixture
 
     [Test]
     public void CreatesUserWithoutPassword() => Assert.That(_hasPassword, Is.False);
+
+    [Test]
+    public void ConfirmsEmail() => Assert.That(_isEmailConfirmed, Is.True);
+}
+
+public class WhenUnverifiedLoginHasNoAccount : BaseTestFixture
+{
+    private Result<string> _result = null!;
+    private ApplicationUser? _linkedUser;
+
+    [OneTimeSetUp]
+    public async Task OneTimeSetup()
+    {
+        await ResetState();
+        _result = await ExternalAccountLinkerTestData.LinkAsync(isEmailVerified: false);
+        _linkedUser = await ExternalAccountLinkerTestData.FindByLoginAsync();
+    }
+
+    [Test]
+    public void Fails() => Assert.That(_result.Succeeded, Is.False);
+
+    [Test]
+    public void DoesNotCreateUser() => Assert.That(_linkedUser, Is.Null);
 }
 
 public class WhenEmailHasRfcSpecialCharacters : BaseTestFixture

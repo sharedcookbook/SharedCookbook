@@ -25,6 +25,14 @@ public sealed class ExternalAccountLinker(
         if (user is not null)
             return await LinkExistingUserAsync(user, loginProvider, subject, isEmailVerified);
 
+        if (!isEmailVerified)
+        {
+            logger.LogWarning(
+                "{Provider} login: no account for this email and the provider did not verify it",
+                loginProvider);
+            return Result<string>.Failure([$"{loginProvider} did not verify this email address."]);
+        }
+
         user = new ApplicationUser
         {
             UserName = email,

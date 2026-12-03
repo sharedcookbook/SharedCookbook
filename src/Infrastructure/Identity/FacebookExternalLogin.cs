@@ -92,7 +92,9 @@ public sealed class FacebookExternalLogin(
             return Result<string>.Failure(["Facebook profile did not contain a user ID."]);
         }
 
-        // The Graph API does not say whether the email was verified.
-        return await accountLinker.FindOrCreateUserAsync(LoginProvider, subject, email, isEmailVerified: false);
+        // Graph /me has no email_verified claim. It returns email only when Facebook
+        // has a valid address for the user, so a returned address is treated as verified
+        // and can create or link an account the same way Google and Apple do.
+        return await accountLinker.FindOrCreateUserAsync(LoginProvider, subject, email, isEmailVerified: true);
     }
 }
