@@ -12,7 +12,7 @@ public class GetRecipesQueryValidator : AbstractValidator<GetRecipesQuery>
             .WithMessage("PageNumber at least greater than or equal to 1.");
 
         RuleFor(query => query.PageSize)
-            .GreaterThanOrEqualTo(1)
-            .WithMessage("PageSize at least greater than or equal to 1.");
+            .InclusiveBetween(1, 500)
+            .WithMessage("PageSize must be between 1 and 500.");
     }
 }
