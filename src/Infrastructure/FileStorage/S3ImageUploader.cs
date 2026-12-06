@@ -50,13 +50,13 @@ public class S3ImageUploader(IOptions<ImageUploadOptions> storage, IHttpClientFa
     public async Task<string> UploadImageFromUrl(string url, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(url)) throw new InvalidImageUrlException();
-            
-        using var client = GetS3Client();
-        using var transferUtility = new TransferUtility(client);
 
         await using var stream = await DownloadImageFromUrl(url, ct)
             ?? throw new ImageDownloadFailedException(url);
         await using var img = await ProcessAsync(stream, square: true, ct);
+
+        using var client = GetS3Client();
+        using var transferUtility = new TransferUtility(client);
 
         var key = ImageUtilities.GetUniqueFileName(img.Extension);
         await transferUtility.UploadAsync(new TransferUtilityUploadRequest
@@ -135,8 +135,9 @@ public class S3ImageUploader(IOptions<ImageUploadOptions> storage, IHttpClientFa
     private async Task<Stream?> DownloadImageFromUrl(string imageUrl, CancellationToken ct = default)
     {
         var httpClient = clientFactory.CreateClient();
+        httpClient.MaxResponseContentBufferSize = ImageUtilities.MaxFileSizeBytes;
 
-        using var response = await httpClient.GetAsync(imageUrl, HttpCompletionOption.ResponseHeadersRead, ct);
+        using var response = await httpClient.GetAsync(imageUrl, ct);
         if (DownloadFailed(response))
             return null;
 
