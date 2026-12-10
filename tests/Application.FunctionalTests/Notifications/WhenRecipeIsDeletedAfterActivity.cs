@@ -28,13 +28,14 @@ public class WhenRecipeIsDeletedAfterActivity : BaseTestFixture
         await CookbookPermissionScenario.ActAsContributor();
         var addedRecipeId = await OkValueAsync<Guid>(new CreateRecipeCommand
         {
-            Recipe = GetSimpleCreateRecipeDto(context.CookbookId) with { Title = Title },
+            CookbookId = context.CookbookId,
+            Recipe = GetSimpleCreateRecipeDto() with { Title = Title },
         });
-        await SendAsync(new RecordRecipeMadeCommand(context.RecipeId));
+        await SendAsync(new RecordRecipeMadeCommand(context.CookbookId, context.RecipeId));
 
         await CookbookPermissionScenario.ActAsOwner();
-        await SendAsync(new DeleteRecipeCommand(context.RecipeId));
-        await SendAsync(new DeleteRecipeCommand(addedRecipeId));
+        await SendAsync(new DeleteRecipeCommand(context.CookbookId, context.RecipeId));
+        await SendAsync(new DeleteRecipeCommand(context.CookbookId, addedRecipeId));
 
         var page = await SendAsync(new GetNotificationsWithPaginationQuery());
         _visibleCount = page.Items.Count;

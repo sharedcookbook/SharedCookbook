@@ -18,7 +18,7 @@ public class UpdateCookbookTests : BaseTestFixture
     [Test]
     public async Task ShouldRequireValidCookbookId()
     {
-        var command = new UpdateCookbookCommand(Id: Guid.NewGuid(), Title: "New Title");
+        var command = new UpdateCookbookCommand(CookbookId: Guid.NewGuid(), Title: "New Title");
 
         await AssertStatusAsync(command, StatusCodes.Status404NotFound);
     }
@@ -50,7 +50,7 @@ public class UpdateCookbookTests : BaseTestFixture
 
         var cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: "New Cookbook"));
 
-        var command = new UpdateCookbookCommand(Id: cookbookId, Title: "Updated Cookbook Title");
+        var command = new UpdateCookbookCommand(CookbookId: cookbookId, Title: "Updated Cookbook Title");
 
         await SendAsync(command);
 

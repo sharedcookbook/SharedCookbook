@@ -24,7 +24,7 @@ public class WhenViewerCreatesRecipe : BaseTestFixture
     [Test]
     public async Task ShouldThrowForbiddenAccessException() =>
         await AssertStatusAsync(
-            new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(_cookbookId) },
+            new CreateRecipeCommand { CookbookId = _cookbookId, Recipe = GetSimpleCreateRecipeDto() },
             StatusCodes.Status403Forbidden);
 }
 
@@ -41,10 +41,10 @@ public class WhenNonMemberCreatesRecipe : BaseTestFixture
     }
 
     [Test]
-    public async Task ShouldThrowForbiddenAccessException() =>
+    public async Task ShouldReturnNotFound() =>
         await AssertStatusAsync(
-            new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(_cookbookId) },
-            StatusCodes.Status403Forbidden);
+            new CreateRecipeCommand { CookbookId = _cookbookId, Recipe = GetSimpleCreateRecipeDto() },
+            StatusCodes.Status404NotFound);
 }
 
 public class WhenContributorCreatesRecipe : BaseTestFixture
@@ -62,6 +62,6 @@ public class WhenContributorCreatesRecipe : BaseTestFixture
     [Test]
     public async Task ShouldCreateRecipe() =>
         Assert.That(
-            await OkValueAsync<Guid>(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(_cookbookId) }),
+            await OkValueAsync<Guid>(new CreateRecipeCommand { CookbookId = _cookbookId, Recipe = GetSimpleCreateRecipeDto() }),
             Is.Not.EqualTo(Guid.Empty));
 }

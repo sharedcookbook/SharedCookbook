@@ -20,7 +20,8 @@ public class UpdateRecipeTests : BaseTestFixture
     [Test]
     public async Task ShouldRequireValidRecipeId()
     {
-        var command = new UpdateRecipeCommand(new UpdateRecipeDto{ Title = "Test Title", Id = Guid.NewGuid() });
+        var cookbookId = Guid.NewGuid();
+        var command = new UpdateRecipeCommand(cookbookId, new UpdateRecipeDto{ Title = "Test Title", Id = Guid.NewGuid() });
         await AssertStatusAsync(command, StatusCodes.Status404NotFound);
     }
     
@@ -32,13 +33,10 @@ public class UpdateRecipeTests : BaseTestFixture
    
          var recipeId = await OkValueAsync<Guid>(new CreateRecipeCommand
          {
-             Recipe = new CreateRecipeDto
-             {
-                 Title = "New Recipe",
-                 CookbookId = cookbookId,
-             }
+             CookbookId = cookbookId,
+             Recipe = new CreateRecipeDto { Title = "New Recipe" }
          });
-         var command = new UpdateRecipeCommand(new UpdateRecipeDto { Title = "New Recipe Title", Id = recipeId });
+         var command = new UpdateRecipeCommand(cookbookId, new UpdateRecipeDto { Title = "New Recipe Title", Id = recipeId });
     
          await SendAsync(command);
     

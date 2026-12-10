@@ -14,7 +14,7 @@ public class WhenClientRequestsVideoExtraction
     {
         _parser
             .Setup(parser => parser.Parse(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new CreateRecipeDto { Title = "Draft", CookbookId = Guid.Empty });
+            .ReturnsAsync(new CreateRecipeDto { Title = "Draft" });
         _handler = new ParseRecipeCommandHandler(_parser.Object);
     }
 

@@ -8,12 +8,11 @@ internal static class GetDetailedDtoByIdDbQuery
     {
         internal async Task<RecipeDetailedDto?> GetDetailedDtoById(
             Guid id,
-            string? userId,
+            Guid cookbookId,
             string imageBaseUrl,
             CancellationToken ct = default)
             => await query.AsNoTracking()
-                .Where(recipe => recipe.Id == id)
-                .Where(recipe => recipe.Cookbook!.Memberships.Any(membership => membership.CreatedBy == userId))
+                .Where(recipe => recipe.Id == id && recipe.CookbookId == cookbookId)
                 .Select(RecipeMapping.ToDetailedDto(imageBaseUrl))
                 .SingleOrDefaultAsync(ct);
     }

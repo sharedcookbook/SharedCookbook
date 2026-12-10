@@ -9,7 +9,7 @@ public static class WebApplicationExtensions
         var groupName = group.GroupName ?? group.GetType().Name;
 
         return app
-            .MapGroup(prefix: $"/api/{groupName}")
+            .MapGroup(prefix: group.RoutePrefix ?? $"/api/{groupName}")
             .WithGroupName(groupName)
             .WithTags(groupName);
     }

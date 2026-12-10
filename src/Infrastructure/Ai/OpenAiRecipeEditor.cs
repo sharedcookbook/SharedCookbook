@@ -158,7 +158,6 @@ public sealed class OpenAiRecipeEditor : IAiRecipeEditor
             new UserChatMessage(userMessage),
         ];
 
-#pragma warning disable OPENAI001 // ReasoningEffortLevel is experimental
         var completionOptions = new ChatCompletionOptions
         {
             ResponseFormat = ChatResponseFormat.CreateJsonSchemaFormat(
@@ -167,9 +166,7 @@ public sealed class OpenAiRecipeEditor : IAiRecipeEditor
                 null,
                 true),
             Temperature = 0,
-            ReasoningEffortLevel = ChatReasoningEffortLevel.None,
         };
-#pragma warning restore OPENAI001
 
         for (var attempt = 0; attempt < MaxRetries; attempt++)
         {

@@ -4,6 +4,7 @@ public class DeleteRecipeCommandValidator : AbstractValidator<DeleteRecipeComman
 {
     public DeleteRecipeCommandValidator()
     {
+        RuleFor(command => command.CookbookId).NotEmpty();
         RuleFor(command => command.Id)
             .NotEmpty();
     }

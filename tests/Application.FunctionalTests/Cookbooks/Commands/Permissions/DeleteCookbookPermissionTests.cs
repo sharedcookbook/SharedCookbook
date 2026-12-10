@@ -36,6 +36,6 @@ public class WhenNonMemberDeletesCookbook : BaseTestFixture
     }
 
     [Test]
-    public async Task ShouldThrowForbiddenAccessException() =>
-        await AssertStatusAsync(new DeleteCookbookCommand(_cookbookId), StatusCodes.Status403Forbidden);
+    public async Task ShouldReturnNotFound() =>
+        await AssertStatusAsync(new DeleteCookbookCommand(_cookbookId), StatusCodes.Status404NotFound);
 }

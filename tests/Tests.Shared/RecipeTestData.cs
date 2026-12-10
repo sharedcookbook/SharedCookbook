@@ -21,10 +21,9 @@ public static class RecipeTestData
     public const string ImageName = "pasta-image.jpg";
     public const int ImageOrdinal = 1;
     
-    public static CreateRecipeDto GetSimpleCreateRecipeDto(Guid cookbookId) => new()
+    public static CreateRecipeDto GetSimpleCreateRecipeDto() => new()
     {
         Title = Title,
-        CookbookId = cookbookId,
         Summary = Summary,
         PreparationTimeInMinutes = PreparationTimeInMinutes,
         CookingTimeInMinutes = CookingTimeInMinutes,

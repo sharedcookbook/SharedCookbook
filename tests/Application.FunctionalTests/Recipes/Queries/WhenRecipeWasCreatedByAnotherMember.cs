@@ -26,14 +26,14 @@ public class WhenRecipeWasCreatedByAnotherMember : BaseTestFixture
         await SendAsync(new UpdateUserCommand(OwnerDisplayName));
 
         var cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: TestData.AnyNonEmptyString));
-        var recipeId = await OkValueAsync<Guid>(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(cookbookId) });
+        var recipeId = await OkValueAsync<Guid>(new CreateRecipeCommand { CookbookId = cookbookId, Recipe = GetSimpleCreateRecipeDto() });
 
         var contributorUserId = await RunAsUserAsync(ContributorEmail, ContributorPassword, []);
         await SendAsync(new UpdateUserCommand(ContributorDisplayName));
 
         await AddAsync(CookbookMembership.NewDefault(cookbookId, contributorUserId, It.IsAny<string>()));
 
-        _actual = await OkValueAsync<RecipeDetailedDto>(new GetRecipeQuery(recipeId));
+        _actual = await OkValueAsync<RecipeDetailedDto>(new GetRecipeQuery(cookbookId, recipeId));
     }
 
     [Test]

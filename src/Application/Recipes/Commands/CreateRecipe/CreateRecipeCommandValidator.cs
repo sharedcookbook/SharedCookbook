@@ -4,7 +4,7 @@ public class CreateRecipeCommandValidator : AbstractValidator<CreateRecipeComman
 {
     public CreateRecipeCommandValidator()
     {
-        RuleFor(command => command.Recipe.CookbookId)
+        RuleFor(command => command.CookbookId)
             .NotEmpty()
             .WithMessage("New recipe must be in a valid cookbook.");
                 RuleFor(command => command.Recipe.BakingTimeInMinutes)

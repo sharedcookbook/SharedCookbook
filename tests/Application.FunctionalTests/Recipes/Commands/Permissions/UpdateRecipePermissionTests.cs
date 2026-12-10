@@ -12,20 +12,22 @@ using static Common.CookbookPermissionScenario;
 
 public class WhenContributorUpdatesOwnRecipe : BaseTestFixture
 {
+    private Guid _cookbookId;
     private Guid _recipeId;
 
     [SetUp]
     public async Task SetUp()
     {
         var context = await CreateWithContributor();
+        _cookbookId = context.CookbookId;
         await ActAsContributor();
-        _recipeId = await OkValueAsync<Guid>(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(context.CookbookId) });
+        _recipeId = await OkValueAsync<Guid>(new CreateRecipeCommand { CookbookId = context.CookbookId, Recipe = GetSimpleCreateRecipeDto() });
     }
 
     [Test]
     public async Task ShouldUpdateRecipe()
     {
-        await SendAsync(new UpdateRecipeCommand(GetSimpleUpdateRecipeDto(_recipeId, title: "Updated Title")));
+        await SendAsync(new UpdateRecipeCommand(_cookbookId, GetSimpleUpdateRecipeDto(_recipeId, title: "Updated Title")));
 
         var recipe = await SingleAsync<Recipe>(recipe => recipe.Id == _recipeId);
 
@@ -35,12 +37,14 @@ public class WhenContributorUpdatesOwnRecipe : BaseTestFixture
 
 public class WhenContributorUpdatesRecipe : BaseTestFixture
 {
+    private Guid _cookbookId;
     private Guid _recipeId;
 
     [SetUp]
     public async Task SetUp()
     {
         var context = await CreateWithContributor();
+        _cookbookId = context.CookbookId;
         _recipeId = context.RecipeId;
         await ActAsContributor();
     }
@@ -48,25 +52,27 @@ public class WhenContributorUpdatesRecipe : BaseTestFixture
     [Test]
     public async Task ShouldThrowForbiddenAccessException() =>
         await AssertStatusAsync(
-            new UpdateRecipeCommand(GetSimpleUpdateRecipeDto(_recipeId, title: "Updated Title")),
+            new UpdateRecipeCommand(_cookbookId, GetSimpleUpdateRecipeDto(_recipeId, title: "Updated Title")),
             StatusCodes.Status403Forbidden);
 }
 
 public class WhenNonMemberUpdatesRecipe : BaseTestFixture
 {
+    private Guid _cookbookId;
     private Guid _recipeId;
 
     [SetUp]
     public async Task SetUp()
     {
         var context = await CreateWithContributor();
+        _cookbookId = context.CookbookId;
         _recipeId = context.RecipeId;
         await ActAsNonMember();
     }
 
     [Test]
-    public async Task ShouldThrowForbiddenAccessException() =>
+    public async Task ShouldReturnNotFound() =>
         await AssertStatusAsync(
-            new UpdateRecipeCommand(GetSimpleUpdateRecipeDto(_recipeId, title: "Updated Title")),
-            StatusCodes.Status403Forbidden);
+            new UpdateRecipeCommand(_cookbookId, GetSimpleUpdateRecipeDto(_recipeId, title: "Updated Title")),
+            StatusCodes.Status404NotFound);
 }

@@ -42,10 +42,10 @@ public class WhenNonMemberCreatesInvitation : BaseTestFixture
     }
 
     [Test]
-    public async Task ShouldThrowForbiddenAccessException() =>
+    public async Task ShouldReturnNotFound() =>
         await AssertStatusAsync(
             new CreateInvitationCommand(_cookbookId, InviteeEmail),
-            StatusCodes.Status403Forbidden);
+            StatusCodes.Status404NotFound);
 }
 
 public class WhenOwnerCreatesInvitation : BaseTestFixture

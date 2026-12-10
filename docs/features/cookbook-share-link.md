@@ -15,12 +15,12 @@ This doc covers **share links** only.
 
 ## Flow
 
-1. **Mint** - Owner calls `POST /api/invitationtokens` with a cookbook id. [CreateInvitationToken](../../src/Application/InvitationTokens/Commands/CreateInvitationToken/CreateInvitationToken.cs) uses [IInvitationTokenFactory](../../src/Application/Common/Interfaces/IInvitationTokenFactory.cs) to generate a secret and store `TokenDigest` (hash + salt). Response includes the full link string: `{publicId}.{secret}` ([TokenLink](../../src/Application/Common/Interfaces/IInvitationTokenFactory.cs)).
+1. **Mint** - Owner calls `POST /api/Cookbooks/{cookbookId}/InvitationTokens`. [CreateInvitationToken](../../src/Application/InvitationTokens/Commands/CreateInvitationToken/CreateInvitationToken.cs) uses [IInvitationTokenFactory](../../src/Application/Common/Interfaces/IInvitationTokenFactory.cs) to generate a secret and store `TokenDigest` (hash + salt). Response includes the full link string: `{publicId}.{secret}` ([TokenLink](../../src/Application/Common/Interfaces/IInvitationTokenFactory.cs)).
 2. **Preview** - Recipient (authenticated) calls `GET /api/invitationtokens/{token}` to see cookbook title, image, and sender before accepting.
 3. **Redeem** - Recipient calls `PUT /api/invitationtokens/{token}` with accept/reject. [UpdateInvitationToken](../../src/Application/InvitationTokens/Commands/UpdateInvitationToken/UpdateInvitationToken.cs) parses the link, verifies the secret against the stored hash, checks the token is still redeemable, then [IInvitationResponder](../../src/Application/Common/Interfaces/IInvitationResponder.cs) updates status.
 4. **Membership** - On accept, `InvitationAcceptedEvent` runs; [InvitationAcceptedEventHandler](../../src/Application/Invitations/EventHandlers/InvitationAcceptedEventHandler.cs) adds a `CookbookMembership` if one does not already exist.
 
-Endpoints: [InvitationTokens.cs](../../src/Web/Endpoints/InvitationTokens.cs). All routes require authorization - the recipient must be logged in to preview or accept.
+Endpoints: mint, preview and redeem are all in [InvitationTokens.cs](../../src/Web/Endpoints/InvitationTokens.cs). All routes require authorization - the recipient must be logged in to preview or accept.
 
 ## Token lifecycle
 

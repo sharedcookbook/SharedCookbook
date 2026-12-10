@@ -2,25 +2,22 @@
 
 namespace SharedCookbook.Application.Memberships.Queries.GetMembershipByCookbook;
 
-public sealed record GetMembershipByCookbookQuery(Guid CookbookId) : IRequest<IResult>;
+public sealed record GetMembershipByCookbookQuery(Guid CookbookId) : IRequest<IResult>, ICookbookRequest;
 
-public sealed class GetMembershipByCookbookAndEmailQueryHandler(IApplicationDbContext context, IUser user)
+public sealed class GetMembershipByCookbookAndEmailQueryHandler(ICookbookContext cookbookContext)
     : IRequestHandler<GetMembershipByCookbookQuery, IResult>
 {
-    public async Task<IResult> Handle(
+    public Task<IResult> Handle(
         GetMembershipByCookbookQuery query,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
+        var membership = cookbookContext.Membership;
 
-        var membership = await context.CookbookMemberships.GetByCookbookAndUser(query.CookbookId, user.Id, ct);
-        if (membership is null) return Results.NotFound();
-
-        return Results.Ok(new MembershipDto
+        return Task.FromResult(Results.Ok(new MembershipDto
         {
             Id = membership.Id,
             Tier = membership.Tier,
             Name = membership.DisplayName,
-        });
+        }));
     }
 }

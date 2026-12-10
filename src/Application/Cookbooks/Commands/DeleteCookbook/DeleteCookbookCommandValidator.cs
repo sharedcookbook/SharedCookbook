@@ -4,7 +4,7 @@ public class DeleteCookbookCommandValidator : AbstractValidator<DeleteCookbookCo
 {
     public DeleteCookbookCommandValidator()
     {
-        RuleFor(command => command.Id)
+        RuleFor(command => command.CookbookId)
             .NotEmpty();
     }
 }

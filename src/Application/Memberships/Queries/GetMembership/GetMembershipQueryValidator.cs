@@ -4,6 +4,7 @@ public sealed class GetMembershipQueryValidator : AbstractValidator<GetMembershi
 {
     public GetMembershipQueryValidator()
     {
+        RuleFor(query => query.CookbookId).NotEmpty();
         RuleFor(query => query.Id)
             .NotEmpty();
     }

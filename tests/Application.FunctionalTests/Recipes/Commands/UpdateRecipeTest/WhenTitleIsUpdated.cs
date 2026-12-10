@@ -20,13 +20,13 @@ public class WhenTitleIsUpdated : BaseTestFixture
         await ResetState();
         await RunAsDefaultUserAsync();
         
-        Guid recipeId = await CreateSimpleRecipe();
+        var created = await CreateSimpleRecipe();
 
-        var updateDto = GetSimpleUpdateRecipeDto(recipeId, UpdatedTitle);
+        var updateDto = GetSimpleUpdateRecipeDto(created.RecipeId, UpdatedTitle);
         
-        await SendAsync(new UpdateRecipeCommand(updateDto));
+        await SendAsync(new UpdateRecipeCommand(created.CookbookId, updateDto));
         
-        _actual = await OkValueAsync<RecipeDetailedDto>(new GetRecipeQuery(recipeId));
+        _actual = await OkValueAsync<RecipeDetailedDto>(new GetRecipeQuery(created.CookbookId, created.RecipeId));
     }
     
     [Test]

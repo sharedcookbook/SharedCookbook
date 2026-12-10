@@ -10,29 +10,33 @@ using static Common.CookbookPermissionScenario;
 
 public class WhenNonMemberGetsRecipe : BaseTestFixture
 {
+    private Guid _cookbookId;
     private Guid _recipeId;
 
     [SetUp]
     public async Task SetUp()
     {
         var context = await CreateWithContributor();
+        _cookbookId = context.CookbookId;
         _recipeId = context.RecipeId;
         await ActAsNonMember();
     }
 
     [Test]
     public async Task ShouldReturnNotFound() =>
-        await AssertStatusAsync(new GetRecipeQuery(_recipeId), StatusCodes.Status404NotFound);
+        await AssertStatusAsync(new GetRecipeQuery(_cookbookId, _recipeId), StatusCodes.Status404NotFound);
 }
 
 public class WhenViewerGetsRecipe : BaseTestFixture
 {
+    private Guid _cookbookId;
     private Guid _recipeId;
 
     [SetUp]
     public async Task SetUp()
     {
         var context = await CreateWithContributor(MembershipTier.Viewer);
+        _cookbookId = context.CookbookId;
         _recipeId = context.RecipeId;
         await ActAsContributor();
     }
@@ -40,6 +44,6 @@ public class WhenViewerGetsRecipe : BaseTestFixture
     [Test]
     public async Task ShouldReturnRecipe() =>
         Assert.That(
-            (await OkValueAsync<RecipeDetailedDto>(new GetRecipeQuery(_recipeId))).Id,
+            (await OkValueAsync<RecipeDetailedDto>(new GetRecipeQuery(_cookbookId, _recipeId))).Id,
             Is.EqualTo(_recipeId));
 }

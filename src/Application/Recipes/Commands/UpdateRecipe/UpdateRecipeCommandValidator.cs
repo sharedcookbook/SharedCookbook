@@ -4,6 +4,7 @@ public class UpdateRecipeCommandValidator : AbstractValidator<UpdateRecipeComman
 {
     public UpdateRecipeCommandValidator()
     {
+        RuleFor(command => command.CookbookId).NotEmpty();
         RuleFor(command => command.Recipe.Title)
             .NotEmpty()
             .MaximumLength(Recipe.Constraints.TitleMaxLength)

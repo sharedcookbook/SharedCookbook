@@ -21,7 +21,7 @@ public class Cookbooks : EndpointGroupBase
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesValidationProblem();
 
-        builder.MapPut(Update, pattern: "{id}")
+        builder.MapPut(Update, pattern: "{cookbookId}")
             .RequireAuthorization()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -29,7 +29,7 @@ public class Cookbooks : EndpointGroupBase
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        builder.MapDelete(Delete, pattern: "{id}")
+        builder.MapDelete(Delete, pattern: "{cookbookId}")
             .RequireAuthorization()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -48,16 +48,13 @@ public class Cookbooks : EndpointGroupBase
         [FromBody] CreateCookbookCommand command,
         CancellationToken ct = default) => sender.Send(command, ct);
 
-    private static async Task<IResult> Update(
+    private static Task<IResult> Update(
         ISender sender,
-        [FromRoute] Guid id,
-        [FromBody] UpdateCookbookCommand command,
-        CancellationToken ct = default)
-    {
-        if (id != command.Id) return Results.BadRequest();
-        return await sender.Send(command, ct);
-    }
+        [FromRoute] Guid cookbookId,
+        [FromBody] UpdateCookbookDto cookbook,
+        CancellationToken ct = default) =>
+        sender.Send(new UpdateCookbookCommand(cookbookId, cookbook.Title, cookbook.Image), ct);
 
-    private static Task<IResult> Delete(ISender sender, [FromRoute] Guid id, CancellationToken ct = default)
-        => sender.Send(new DeleteCookbookCommand(id), ct);
+    private static Task<IResult> Delete(ISender sender, [FromRoute] Guid cookbookId, CancellationToken ct = default)
+        => sender.Send(new DeleteCookbookCommand(cookbookId), ct);
 }

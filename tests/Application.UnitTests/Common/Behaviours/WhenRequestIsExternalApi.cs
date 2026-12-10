@@ -28,7 +28,7 @@ public class WhenRequestIsExternalApi
 
         await _sut.Handle(
             new ParseRecipeFromVoiceCommand(Transcript: "test"),
-            PerformanceBehaviourTestHelpers.ImmediateHandler(new CreateRecipeDto { Title = "test", CookbookId = Guid.Empty }));
+            PerformanceBehaviourTestHelpers.ImmediateHandler(new CreateRecipeDto { Title = "test" }));
 
         PerformanceBehaviourTestHelpers.VerifyLogWarning(_logger, Times.Never());
     }
@@ -44,7 +44,7 @@ public class WhenRequestIsExternalApi
 
         await _sut.Handle(
             new ParseRecipeFromVoiceCommand(Transcript: "test"),
-            PerformanceBehaviourTestHelpers.ImmediateHandler(new CreateRecipeDto { Title = "test", CookbookId = Guid.Empty }));
+            PerformanceBehaviourTestHelpers.ImmediateHandler(new CreateRecipeDto { Title = "test" }));
 
         PerformanceBehaviourTestHelpers.VerifyLogWarning(_logger, Times.Once());
     }

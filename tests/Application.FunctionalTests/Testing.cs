@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using SharedCookbook.Application.Common.Exceptions;
 using SharedCookbook.Application.Common.Extensions;
 using SharedCookbook.Application.Cookbooks.Commands.CreateCookbook;
 using SharedCookbook.Application.Recipes.Commands.CreateRecipe;
@@ -51,11 +52,22 @@ public class Testing
 
     internal static async Task AssertStatusAsync(IRequest<IResult> request, int statusCode)
     {
-        var result = await SendAsync(request);
-        if (statusCode == StatusCodes.Status403Forbidden && result.GetType().Name == "ForbidHttpResult")
-            return;
+        try
+        {
+            var result = await SendAsync(request);
+            if (statusCode == StatusCodes.Status403Forbidden && result.GetType().Name == "ForbidHttpResult")
+                return;
 
-        Assert.That((result as IStatusCodeHttpResult)?.StatusCode, Is.EqualTo(statusCode));
+            Assert.That((result as IStatusCodeHttpResult)?.StatusCode, Is.EqualTo(statusCode));
+        }
+        catch (NotFoundException) when (statusCode == StatusCodes.Status404NotFound)
+        {
+            Assert.Pass();
+        }
+        catch (ForbiddenAccessException) when (statusCode == StatusCodes.Status403Forbidden)
+        {
+            Assert.Pass();
+        }
     }
 
     internal static async Task<T> OkValueAsync<T>(IRequest<IResult> request)
@@ -218,16 +230,19 @@ public class Testing
         await context.SaveChangesAsync();
     }
     
-    internal static async Task<Guid> CreateSimpleRecipe()
+    internal readonly record struct CreatedRecipe(Guid CookbookId, Guid RecipeId);
+
+    internal static async Task<CreatedRecipe> CreateSimpleRecipe()
     {
         Guid cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: TestData.AnyNonEmptyString));
 
         var command = new CreateRecipeCommand
         {
-            Recipe = RecipeTestData.GetSimpleCreateRecipeDto(cookbookId),
+            CookbookId = cookbookId,
+            Recipe = RecipeTestData.GetSimpleCreateRecipeDto(),
         };
 
-        return await OkValueAsync<Guid>(command);
+        return new CreatedRecipe(cookbookId, await OkValueAsync<Guid>(command));
     }
 
     internal static string  GetImageBaseUrl()

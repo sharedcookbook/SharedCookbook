@@ -8,16 +8,18 @@ namespace SharedCookbook.Web.Endpoints;
 
 public class Memberships : EndpointGroupBase
 {
+    public override string RoutePrefix => "/api/Cookbooks/{cookbookId}/Memberships";
+
     public override void Map(RouteGroupBuilder builder)
     {
-        builder.MapGet(GetById, pattern: "{id}")
+        builder.MapGet(GetCurrentUser, pattern: "me")
             .RequireAuthorization()
             .Produces<MembershipDto>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        builder.MapGet(GetByCookbookIdAndCurrentUser, pattern: "by-cookbook/{cookbookId}")
+        builder.MapGet(GetById, pattern: "{id}")
             .RequireAuthorization()
             .Produces<MembershipDto>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -48,33 +50,35 @@ public class Memberships : EndpointGroupBase
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
+    private static Task<IResult> GetCurrentUser(
+        ISender sender,
+        [FromRoute] Guid cookbookId,
+        CancellationToken ct = default) =>
+        sender.Send(new GetMembershipByCookbookQuery(cookbookId), ct);
+
     private static Task<IResult> GetById(
         ISender sender,
         [AsParameters] GetMembershipQuery query,
         CancellationToken ct = default) =>
         sender.Send(query, ct);
 
-    private static Task<IResult> GetByCookbookIdAndCurrentUser(
-        ISender sender,
-        [FromRoute] Guid cookbookId,
-        CancellationToken ct = default) =>
-        sender.Send(new GetMembershipByCookbookQuery(cookbookId), ct);
-
     private static Task<IResult> List(
         ISender sender,
         [AsParameters] GetMembershipsWithPaginationQuery query,
         CancellationToken ct = default) => sender.Send(query, ct);
 
-    private static async Task<IResult> Update(
+    private static Task<IResult> Update(
         ISender sender,
+        [FromRoute] Guid cookbookId,
         [FromRoute] Guid id,
-        [FromBody] UpdateMembershipCommand command,
-        CancellationToken ct = default)
-    {
-        if (id != command.Id) return Results.BadRequest();
-        return await sender.Send(command, ct);
-    }
+        [FromBody] UpdateMembershipDto membership,
+        CancellationToken ct = default) =>
+        sender.Send(new UpdateMembershipCommand(cookbookId, id, membership.Tier), ct);
 
-    private static async Task<IResult> Delete(ISender sender, [FromRoute] Guid id, CancellationToken ct = default)
-        => await sender.Send(new DeleteMembershipCommand(id), ct);
+    private static Task<IResult> Delete(
+        ISender sender,
+        [FromRoute] Guid cookbookId,
+        [FromRoute] Guid id,
+        CancellationToken ct = default)
+        => sender.Send(new DeleteMembershipCommand(cookbookId, id), ct);
 }

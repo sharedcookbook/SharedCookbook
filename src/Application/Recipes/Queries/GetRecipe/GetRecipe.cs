@@ -4,7 +4,7 @@ using SharedCookbook.Application.Images.Commands.CreateImages;
 
 namespace SharedCookbook.Application.Recipes.Queries.GetRecipe;
 
-public sealed record GetRecipeQuery(Guid Id) : IRequest<IResult>;
+public sealed record GetRecipeQuery(Guid CookbookId, Guid Id) : IRequest<IResult>, ICookbookRequest;
 
 public sealed class GetRecipeQueryHandler(
     IApplicationDbContext context,
@@ -16,7 +16,7 @@ public sealed class GetRecipeQueryHandler(
     {
         var dto = await context.Recipes.GetDetailedDtoById(
             request.Id,
-            user.Id,
+            request.CookbookId,
             options.Value.ImageBaseUrl,
             ct);
         if (dto is null) return Results.NotFound();

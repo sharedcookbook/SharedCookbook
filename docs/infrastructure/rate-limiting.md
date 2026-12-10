@@ -52,7 +52,7 @@ Partition key is `userId:tier` (e.g. `abc123:Free`), so an upgrade immediately l
 
 See [subscriptions.md](../features/subscriptions.md) for the full subscription / upgrade flow.
 
-[Recipes.cs](../../src/Web/Endpoints/Recipes.cs) · [RecipeParsingDailyRateLimiterPolicy.cs](../../src/Web/Infrastructure/RateLimiting/RecipeParsingDailyRateLimiterPolicy.cs)
+[RecipeDrafting.cs](../../src/Web/Endpoints/RecipeDrafting.cs) · [RecipeParsingDailyRateLimiterPolicy.cs](../../src/Web/Infrastructure/RateLimiting/RecipeParsingDailyRateLimiterPolicy.cs)
 
 ### Image upload (`ImageUploadDaily`)
 

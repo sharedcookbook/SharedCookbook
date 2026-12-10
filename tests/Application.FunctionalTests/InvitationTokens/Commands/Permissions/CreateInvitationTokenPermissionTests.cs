@@ -38,8 +38,8 @@ public class WhenNonMemberCreatesInvitationToken : BaseTestFixture
     }
 
     [Test]
-    public async Task ShouldForbid() =>
-        await AssertStatusAsync(new CreateInvitationTokenCommand(_cookbookId), StatusCodes.Status403Forbidden);
+    public async Task ShouldReturnNotFound() =>
+        await AssertStatusAsync(new CreateInvitationTokenCommand(_cookbookId), StatusCodes.Status404NotFound);
 }
 
 public class WhenContributorCreatesInvitationToken : BaseTestFixture

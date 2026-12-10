@@ -4,6 +4,7 @@ public class DeleteMembershipCommandValidator : AbstractValidator<DeleteMembersh
 {
     public DeleteMembershipCommandValidator()
     {
+        RuleFor(command => command.CookbookId).NotEmpty();
         RuleFor(command => command.Id)
             .NotEmpty();
     }

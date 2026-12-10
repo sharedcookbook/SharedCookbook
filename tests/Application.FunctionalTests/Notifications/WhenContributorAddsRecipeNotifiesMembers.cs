@@ -26,7 +26,8 @@ public class WhenContributorAddsRecipeNotifiesMembers : BaseTestFixture
         await CookbookPermissionScenario.ActAsContributor();
         await SendAsync(new CreateRecipeCommand
         {
-            Recipe = GetSimpleCreateRecipeDto(context.CookbookId) with { Title = "Fresh pasta" },
+            CookbookId = context.CookbookId,
+            Recipe = GetSimpleCreateRecipeDto() with { Title = "Fresh pasta" },
         });
 
         await CookbookPermissionScenario.ActAsOwner();

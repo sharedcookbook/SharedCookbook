@@ -2,36 +2,33 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using SharedCookbook.Application.Common.Mappings;
 using SharedCookbook.Application.Images.Commands.CreateImages;
-using SharedCookbook.Application.Memberships.Queries.FindForUser;
 using SharedCookbook.Domain.ValueObjects;
 
 namespace SharedCookbook.Application.Recipes.Commands.CreateRecipe;
 
-public sealed record CreateRecipeCommand : IRequest<IResult>
+public sealed record CreateRecipeCommand : IRequest<IResult>, ICookbookRequest
 {
+    public required Guid CookbookId { get; init; }
     public required CreateRecipeDto Recipe { get; init; }
 }
 
 public sealed class CreateRecipeCommandHandler(
     IApplicationDbContext context,
     IOptions<ImageUploadOptions> options,
-    IUser user)
+    ICookbookContext cookbookContext)
     : IRequestHandler<CreateRecipeCommand, IResult>
 {
     public async Task<IResult> Handle(CreateRecipeCommand command, CancellationToken ct = default)
     {
         // checks
-        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
-
-        var actorMembership = await context.CookbookMemberships.FindForUserAsync(command.Recipe.CookbookId, user.Id, ct);
-        if (actorMembership is null || !actorMembership.CanAddRecipe) return Results.Forbid();
+        if (!cookbookContext.Membership.CanAddRecipe) return Results.Forbid();
 
         // write
         var entity = new Recipe
         {
             Title = command.Recipe.Title,
-            CookbookId = command.Recipe.CookbookId,
-            AuthorDisplayName = actorMembership.DisplayName,
+            CookbookId = command.CookbookId,
+            AuthorDisplayName = cookbookContext.Membership.DisplayName,
             Summary = command.Recipe.Summary,
             Timing = new Timing(
                 command.Recipe.PreparationTimeInMinutes,

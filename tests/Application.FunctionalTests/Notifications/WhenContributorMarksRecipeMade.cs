@@ -21,7 +21,7 @@ public class WhenContributorMarksRecipeMade : BaseTestFixture
         var context = await CookbookPermissionScenario.CreateWithContributor();
 
         await CookbookPermissionScenario.ActAsContributor();
-        await SendAsync(new RecordRecipeMadeCommand(context.RecipeId));
+        await SendAsync(new RecordRecipeMadeCommand(context.CookbookId, context.RecipeId));
 
         await CookbookPermissionScenario.ActAsOwner();
         var page = await SendAsync(new GetNotificationsWithPaginationQuery());

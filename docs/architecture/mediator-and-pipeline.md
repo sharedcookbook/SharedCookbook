@@ -22,11 +22,14 @@ Behaviors are registered in [DependencyInjection.cs](../../src/Application/Depen
 | 2    | `UnhandledExceptionBehaviour` | Log and rethrow                                    |
 | 3    | `AuthorizationBehaviour`      | AuthN/AuthZ via attributes on the **request type** |
 | 4    | `ValidationBehaviour`         | FluentValidation for the request                   |
-| 5    | `PerformanceBehaviour`        | Warn if handler exceeds its threshold (500 ms default; higher via `[LongRunningRequest]` on the request type) |
-| 6    | Handler                       | Business logic, usually `IApplicationDbContext`    |
+| 5    | `CookbookAccessBehaviour`     | Caller must be a member of `ICookbookRequest.CookbookId` |
+| 6    | `PerformanceBehaviour`        | Warn if handler exceeds its threshold (500 ms default; higher via `[LongRunningRequest]` on the request type) |
+| 7    | Handler                       | Business logic, usually `IApplicationDbContext`    |
 
 
 **Authorization** uses custom `[AllowAnonymous]` / `[Authorize]` on the request class ([AuthorizationBehaviour](../../src/Application/Common/Behaviours/AuthorizationBehaviour.cs)), not ASP.NET attributes on handlers. Default: caller must be authenticated (`IUser.Id` set). Endpoint `[RequireAuthorization()]` in Web is a separate gate.
+
+**Cookbook access** runs after validation ([CookbookAccessBehaviour](../../src/Application/Common/Behaviours/CookbookAccessBehaviour.cs)). A request that implements `ICookbookRequest` must name a cookbook. The behaviour loads the caller's membership in that cookbook and exposes it on `ICookbookContext.Membership`. No membership is `404` naming `Cookbook`, so a non-member cannot tell whether anything in that cookbook exists. The handler then decides what that membership may do: it loads any child (recipe, membership) filtered by both its id and `CookbookId`, returns `NotFound` when that finds nothing, and returns `Forbid` when the `CookbookMembership` permission method refuses. Requests outside a cookbook (sign-in, parsing, notification feed, invitation inbox, token redeem) do not implement the interface.
 
 **Errors** thrown from handlers are mapped to HTTP by [CustomExceptionHandler](../../src/Web/Infrastructure/CustomExceptionHandler.cs) — see [exception-handling.md](../infrastructure/exception-handling.md).
 

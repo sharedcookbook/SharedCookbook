@@ -38,11 +38,12 @@ Handlers use `IApplicationDbContext` (not `ApplicationDbContext` directly). Thro
 
 ## Authorization
 
-Pipeline: `AuthorizationBehaviour` runs on every request unless marked `[AllowAnonymous]`.
+Pipeline: `AuthorizationBehaviour` runs on every request unless marked `[AllowAnonymous]`. `CookbookAccessBehaviour` runs after validation for requests that implement `ICookbookRequest`.
 
 - **Default:** authenticated user required (`IUser.Id` must be set). No attribute needed on most commands/queries.
 - **`[AllowAnonymous]`** on the request class — e.g. social login commands in `Users/Commands/`.
 - **`[Authorize(Roles = "...")]`** or **`[Authorize(Policy = "...")]`** on the request class — custom attributes in `Common/Security/` (not ASP.NET’s). Policies are registered in `Infrastructure/DependencyInjection.cs` (`Policies.CanPurge`, etc.).
+- **`ICookbookRequest`** — behaviour loads the caller's `CookbookMembership` for `CookbookId` (`404` naming `Cookbook` when missing) and exposes it on `ICookbookContext.Membership`. The handler does the object-level check next to its write: load the child filtered by both id and `CookbookId` (`Results.NotFound()` when missing), then call the permission method on `CookbookMembership` (`Results.Forbid()` when refused). A unit test fails if a request in `Cookbooks/`, `Recipes/`, or `Memberships/` does not implement the interface. Over HTTP these live under `/api/Cookbooks/{cookbookId}/...` (endpoint groups set `RoutePrefix`; `Invitations` and `InvitationTokens` use `/api` and spell out each route because they mix cookbook-scoped and user-scoped endpoints), and `CookbookId` comes from the route, never the request body. Sign-in, recipe drafting, the notification feed, the invitation inbox, and token redeem do not implement the interface. `CreateCookbookCommand` and `GetCookbooksWithPaginationQuery` are the cookbook-namespace exceptions.
 
 ASP.NET `[RequireAuthorization()]` on endpoints is separate; both layers can apply.
 

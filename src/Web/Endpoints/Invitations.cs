@@ -1,4 +1,4 @@
-﻿ using SharedCookbook.Application.Invitations.Commands.CreateInvitation;
+﻿using SharedCookbook.Application.Invitations.Commands.CreateInvitation;
 using SharedCookbook.Application.Invitations.Commands.DeleteInvitation;
 using SharedCookbook.Application.Invitations.Commands.UpdateInvitation;
 using SharedCookbook.Application.Invitations.Queries.GetInvitationsCount;
@@ -8,20 +8,25 @@ namespace SharedCookbook.Web.Endpoints;
 
 public class Invitations : EndpointGroupBase
 {
+    /// <summary>
+    /// The inbox is scoped to the signed-in user; sending an invite is scoped to a cookbook.
+    /// </summary>
+    public override string? RoutePrefix => "/api";
+
     public override void Map(RouteGroupBuilder builder)
     {
-        builder.MapGet(List)
+        builder.MapGet(List, pattern: "Invitations")
             .RequireAuthorization()
             .Produces<PaginatedList<InvitationDto>>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesValidationProblem();
 
-        builder.MapGet(Count, pattern: "/count")
+        builder.MapGet(Count, pattern: "Invitations/count")
             .RequireAuthorization()
             .Produces<int>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
-        builder.MapPost(Create)
+        builder.MapPost(Create, pattern: "Cookbooks/{cookbookId}/Invitations")
             .RequireAuthorization()
             .Produces<Guid>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -30,7 +35,7 @@ public class Invitations : EndpointGroupBase
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
-        builder.MapPut(Update, pattern: "{id}")
+        builder.MapPut(Update, pattern: "Invitations/{id}")
             .RequireAuthorization()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -38,7 +43,7 @@ public class Invitations : EndpointGroupBase
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        builder.MapDelete(Delete, pattern: "{id}")
+        builder.MapDelete(Delete, pattern: "Invitations/{id}")
             .RequireAuthorization()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -59,9 +64,10 @@ public class Invitations : EndpointGroupBase
 
     private static Task<IResult> Create(
         ISender sender,
-        [FromBody] CreateInvitationCommand command,
+        [FromRoute] Guid cookbookId,
+        [FromBody] CreateInvitationDto invitation,
         CancellationToken ct = default) =>
-        sender.Send(command, ct);
+        sender.Send(new CreateInvitationCommand(cookbookId, invitation.Email), ct);
 
     private static async Task<IResult> Update(
         ISender sender,

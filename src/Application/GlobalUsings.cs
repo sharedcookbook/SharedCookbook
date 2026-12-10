@@ -11,3 +11,4 @@ global using SharedCookbook.Domain.Enums;
 global using System.Reflection;
 global using SharedCookbook.Application.Common.Extensions;
 global using SharedCookbook.Application.Common.Exceptions;
+global using SharedCookbook.Application.Common.Security;

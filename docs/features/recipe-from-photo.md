@@ -8,7 +8,7 @@ Implemented with **OpenAI Chat Completions (vision)** via [IAiRecipeImageParser]
 
 ### Endpoint `POST /api/recipes/parse-from-image`
 
-[src/Web/Endpoints/Recipes.cs](../../src/Web/Endpoints/Recipes.cs)
+[src/Web/Endpoints/RecipeDrafting.cs](../../src/Web/Endpoints/RecipeDrafting.cs)
 
 ```csharp
 builder.MapPost(ParseFromImage, pattern: "/parse-from-image").RequireAuthorization();
@@ -29,7 +29,7 @@ Validation: [ParseRecipeFromImageCommandValidator.cs](../../src/Application/Reci
 
 | Area | Path |
 |------|------|
-| HTTP endpoint | [src/Web/Endpoints/Recipes.cs](../../src/Web/Endpoints/Recipes.cs) |
+| HTTP endpoint | [src/Web/Endpoints/RecipeDrafting.cs](../../src/Web/Endpoints/RecipeDrafting.cs) |
 | Command | [src/Application/RecipeDrafting/Commands/ParseRecipeFromImage/](../../src/Application/RecipeDrafting/Commands/ParseRecipeFromImage/) |
 | OpenAI client + prompt | [OpenAiRecipeImageParser.cs](../../src/Infrastructure/Ai/OpenAiRecipeImageParser.cs) |
 | Shared JSON schema + mapping | [OpenAiRecipeParsing.cs](../../src/Infrastructure/Ai/OpenAiRecipeParsing.cs) |

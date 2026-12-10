@@ -17,7 +17,9 @@ public class GetRecipeTests : BaseTestFixture
         await ResetState();
         await RunAsDefaultUserAsync();
         
-        _actual = await OkValueAsync<RecipeDetailedDto>(new GetRecipeQuery(await CreateSimpleRecipe()));
+        var created = await CreateSimpleRecipe();
+        
+        _actual = await OkValueAsync<RecipeDetailedDto>(new GetRecipeQuery(created.CookbookId, created.RecipeId));
     }
     
     [Test]

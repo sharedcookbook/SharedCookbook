@@ -12,11 +12,11 @@ Implemented with the **Spoonacular** recipe-extract API via [IRecipeUrlParser](.
 4. If Spoonacular returns an image URL, the parser tries to **re-host** it in our S3 bucket through [IImageUploader](../../src/Application/Common/Interfaces/IImageUploader.cs) (`S3ImageUploader`). Upload failure is logged and ignored so a bad image does not block the import.
 5. Client reviews the draft and saves via normal recipe create.
 
-Endpoint: `POST /api/recipes/parse-from-url` in [Recipes.cs](../../src/Web/Endpoints/Recipes.cs).
+Endpoint: `POST /api/recipes/parse-from-url` in [RecipeDrafting.cs](../../src/Web/Endpoints/RecipeDrafting.cs).
 
 ## Parse decisions
 
-[ParseRecipeFromUrl](../../src/Application/RecipeDrafting/Commands/ParseRecipeFromUrl/ParseRecipeFromUrl.cs) rejects a long-form YouTube link before Spoonacular is called. `extractFromVideo` is sent as true only when the client set the flag and [VideoRecipeUrls](../../src/Application/RecipeDrafting/VideoRecipeUrls.cs) matches the host: TikTok, Instagram, Pinterest, `pin.it`, or a YouTube Shorts path (`/shorts`). Every other URL, including a blog whose client asked for video, uses the ordinary page extract. The response is an unsaved `CreateRecipeDto`.
+[ParseRecipeFromUrl](../../src/Application/RecipeDrafting/Commands/ParseRecipeFromUrl/ParseRecipeFromUrl.cs) rejects a long-form YouTube link with `UnprocessableContentException` (422 problem details) before Spoonacular is called. `extractFromVideo` is sent as true only when the client set the flag and [VideoRecipeUrls](../../src/Application/RecipeDrafting/VideoRecipeUrls.cs) matches the host: TikTok, Instagram, Pinterest, `pin.it`, or a YouTube Shorts path (`/shorts`). Every other URL, including a blog whose client asked for video, uses the ordinary page extract. The response is an unsaved `CreateRecipeDto`.
 
 ```mermaid
 flowchart TD
@@ -52,7 +52,7 @@ Long-form YouTube is `youtube.com`, `youtube-nocookie.com`, or `youtu.be` when t
 
 | Area | Path |
 |------|------|
-| HTTP endpoint | [src/Web/Endpoints/Recipes.cs](../../src/Web/Endpoints/Recipes.cs) |
+| HTTP endpoint | [src/Web/Endpoints/RecipeDrafting.cs](../../src/Web/Endpoints/RecipeDrafting.cs) |
 | Command | [src/Application/RecipeDrafting/Commands/ParseRecipeFromUrl/](../../src/Application/RecipeDrafting/Commands/ParseRecipeFromUrl/) |
 | Spoonacular client + mapping | [src/Infrastructure/RecipeUrlParser/](../../src/Infrastructure/RecipeUrlParser/) |
 | Config (`ApiKey`, `BaseUrl`) | `RecipeUrlParserOptions` - [DependencyInjection.cs](../../src/Infrastructure/DependencyInjection.cs), secrets in [fly.md](../deploy/fly.md#secrets) |

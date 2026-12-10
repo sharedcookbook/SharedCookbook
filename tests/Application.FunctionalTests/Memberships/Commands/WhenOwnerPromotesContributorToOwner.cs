@@ -35,7 +35,9 @@ public class WhenOwnerPromotesContributorToOwner : BaseTestFixture
             Memberships = [ownerMembership, contributorMembership],
         });
 
-        await SendAsync(new UpdateMembershipCommand(contributorMembership.Id, MembershipTier.Owner));
+        var contributor = (await ListAsync<CookbookMembership>()).Single(membership =>
+            membership.CreatedBy == _contributorUserId);
+        await SendAsync(new UpdateMembershipCommand(contributor.CookbookId, contributor.Id, MembershipTier.Owner));
 
         var memberships = await ListAsync<CookbookMembership>();
         _demotedOwner = memberships.Single(m => m.CreatedBy == _originalOwnerUserId);

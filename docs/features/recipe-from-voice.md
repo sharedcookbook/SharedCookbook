@@ -14,13 +14,13 @@ Implemented with **OpenAI Chat Completions** via [IAiRecipeParser](../../src/App
 4. If the model decides the input is not a recipe, parsing fails with a clear error (no draft).
 5. Client reviews and saves via normal recipe create.
 
-Endpoint: `POST /api/recipes/parse-from-voice` in [Recipes.cs](../../src/Web/Endpoints/Recipes.cs).
+Endpoint: `POST /api/recipes/parse-from-voice` in [RecipeDrafting.cs](../../src/Web/Endpoints/RecipeDrafting.cs).
 
 ## Where to look in code
 
 | Area | Path |
 |------|------|
-| HTTP endpoint | [src/Web/Endpoints/Recipes.cs](../../src/Web/Endpoints/Recipes.cs) |
+| HTTP endpoint | [src/Web/Endpoints/RecipeDrafting.cs](../../src/Web/Endpoints/RecipeDrafting.cs) |
 | Command | [src/Application/RecipeDrafting/Commands/ParseRecipeFromVoice/](../../src/Application/RecipeDrafting/Commands/ParseRecipeFromVoice/) |
 | OpenAI client + prompt | [OpenAiRecipeParser.cs](../../src/Infrastructure/Ai/OpenAiRecipeParser.cs) |
 | Config (`ApiKey`, `Model`) | `AiRecipeParserOptions` - default model `gpt-6-luna`; [DependencyInjection.cs](../../src/Infrastructure/DependencyInjection.cs), secrets in [fly.md](../deploy/fly.md#secrets) |

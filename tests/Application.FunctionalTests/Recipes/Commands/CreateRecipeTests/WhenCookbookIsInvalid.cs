@@ -19,11 +19,8 @@ public class WhenCookbookIsInvalid : BaseTestFixture
     {
         var command = new CreateRecipeCommand
         {
-            Recipe = new CreateRecipeDto
-            {
-                Title = TestData.AnyNonEmptyString,
-                CookbookId = Guid.Empty
-            }
+            CookbookId = Guid.Empty,
+            Recipe = new CreateRecipeDto { Title = TestData.AnyNonEmptyString }
         };
 
         await Assert.ThrowsAsync<ValidationException>(() => SendAsync(command));

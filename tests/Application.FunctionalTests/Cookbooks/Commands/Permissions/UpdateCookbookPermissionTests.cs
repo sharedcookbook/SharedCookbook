@@ -38,8 +38,8 @@ public class WhenNonMemberUpdatesCookbook : BaseTestFixture
     }
 
     [Test]
-    public async Task ShouldThrowForbiddenAccessException() =>
+    public async Task ShouldReturnNotFound() =>
         await AssertStatusAsync(
             new UpdateCookbookCommand(_cookbookId, Title: "Updated Title"),
-            StatusCodes.Status403Forbidden);
+            StatusCodes.Status404NotFound);
 }

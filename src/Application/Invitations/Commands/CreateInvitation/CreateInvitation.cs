@@ -1,24 +1,19 @@
 ﻿using Microsoft.AspNetCore.Http;
 using SharedCookbook.Application.Invitations.Queries.ExistsFor;
-using SharedCookbook.Application.Memberships.Queries.FindForUser;
-
 namespace SharedCookbook.Application.Invitations.Commands.CreateInvitation;
 
-public sealed record CreateInvitationCommand(Guid CookbookId, string Email) : IRequest<IResult>;
+public sealed record CreateInvitationCommand(Guid CookbookId, string Email) : IRequest<IResult>, ICookbookRequest;
 
 public sealed class CreateInvitationCommandHandler(
     IApplicationDbContext context,
     IIdentityService identityService,
-    IUser user
+    ICookbookContext cookbookContext
 ) : IRequestHandler<CreateInvitationCommand, IResult>
 {
     public async Task<IResult> Handle(CreateInvitationCommand command, CancellationToken ct = default)
     {
         // checks
-        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
-
-        var actorMembership = await context.CookbookMemberships.FindForUserAsync(command.CookbookId, user.Id, ct);
-        if (actorMembership is null || !actorMembership.CanSendInvite) return Results.Forbid();
+        if (!cookbookContext.Membership.CanSendInvite) return Results.Forbid();
 
         string? recipientId = await identityService.GetIdByEmailAsync(command.Email.Trim(), ct);
         if (recipientId is null) return Results.NotFound();
@@ -28,7 +23,7 @@ public sealed class CreateInvitationCommandHandler(
             return Results.Conflict();
 
         // write
-        var invitation = CookbookInvitation.Create(command.CookbookId, recipientId, actorMembership.DisplayName);
+        var invitation = CookbookInvitation.Create(command.CookbookId, recipientId, cookbookContext.Membership.DisplayName);
 
         context.CookbookInvitations.Add(invitation);
         await context.SaveChangesAsync(ct);

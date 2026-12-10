@@ -62,7 +62,7 @@ Modify the relevant file in `src/Application/Contracts/`.
 | `RecipeBriefDto` | List/paginated responses |
 | `RecipeDto` (abstract base) | Create and Update request bodies |
 | `RecipeDetailedDto` | Single-recipe GET response |
-| `CreateRecipeDto` | Inherits `RecipeDto`; adds `CookbookId` |
+| `CreateRecipeDto` | Inherits `RecipeDto`; the cookbook comes from the route |
 | `UpdateRecipeDto` | Inherits `RecipeDto`; adds `Id` |
 
 ---

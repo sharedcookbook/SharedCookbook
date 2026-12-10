@@ -31,7 +31,7 @@ internal static class CookbookPermissionScenario
         var contributorUserId = await RunAsUserAsync(ContributorEmail, ContributorPassword, []);
         var ownerUserId = await RunAsDefaultUserAsync();
         var cookbookId = await OkValueAsync<Guid>(new CreateCookbookCommand(Title: TestData.AnyNonEmptyString));
-        var recipeId = await OkValueAsync<Guid>(new CreateRecipeCommand { Recipe = GetSimpleCreateRecipeDto(cookbookId) });
+        var recipeId = await OkValueAsync<Guid>(new CreateRecipeCommand { CookbookId = cookbookId, Recipe = GetSimpleCreateRecipeDto() });
 
         var membership = CookbookMembership.New(cookbookId, contributorUserId, displayName: null, contributorTier);
 

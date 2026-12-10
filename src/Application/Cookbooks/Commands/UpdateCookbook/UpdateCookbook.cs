@@ -1,28 +1,24 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using SharedCookbook.Application.Images.Commands.CreateImages;
-using SharedCookbook.Application.Memberships.Queries.FindForUser;
-
 namespace SharedCookbook.Application.Cookbooks.Commands.UpdateCookbook;
 
-public sealed record UpdateCookbookCommand(Guid Id, string? Title = null, string? Image = null) : IRequest<IResult>;
+public sealed record UpdateCookbookCommand(Guid CookbookId, string? Title = null, string? Image = null)
+    : IRequest<IResult>, ICookbookRequest;
 
 public sealed class UpdateCookbookCommandHandler(
     IApplicationDbContext context,
     IOptions<ImageUploadOptions> options,
-    IUser user)
+    ICookbookContext cookbookContext)
     : IRequestHandler<UpdateCookbookCommand, IResult>
 {
     public async Task<IResult> Handle(UpdateCookbookCommand request, CancellationToken ct = default)
     {
         // checks
-        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
+        if (!cookbookContext.Membership.CanEditCookbookDetails) return Results.Forbid();
 
-        var cookbook = await context.Cookbooks.FirstOrDefaultAsync(cookbook => cookbook.Id == request.Id, ct);
+        var cookbook = await context.Cookbooks.FirstOrDefaultAsync(cookbook => cookbook.Id == request.CookbookId, ct);
         if (cookbook is null) return Results.NotFound();
-
-        var actorMembership = await context.CookbookMemberships.FindForUserAsync(cookbook.Id, user.Id, ct);
-        if (actorMembership is null || !actorMembership.CanEditCookbookDetails) return Results.Forbid();
 
         // write
         cookbook.Title = request.Title ?? string.Empty;

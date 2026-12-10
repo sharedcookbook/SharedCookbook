@@ -18,7 +18,7 @@ public class DeleteCookbookTests : BaseTestFixture
     [Test]
     public async Task ShouldRequireValidCookbookId()
     {
-        var command = new DeleteCookbookCommand(Id: Guid.NewGuid());
+        var command = new DeleteCookbookCommand(CookbookId: Guid.NewGuid());
 
         await AssertStatusAsync(command, StatusCodes.Status404NotFound);
     }

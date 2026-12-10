@@ -104,7 +104,8 @@ public class DeleteAccountTests : BaseTestFixture
         var cookbookId = await CreateSharedCookbookAsync();
         return await OkValueAsync<Guid>(new CreateRecipeCommand
         {
-            Recipe = RecipeTestData.GetSimpleCreateRecipeDto(cookbookId),
+            CookbookId = cookbookId,
+            Recipe = RecipeTestData.GetSimpleCreateRecipeDto(),
         });
     }
 }

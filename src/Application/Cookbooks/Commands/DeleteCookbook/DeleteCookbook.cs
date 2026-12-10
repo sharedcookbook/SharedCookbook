@@ -1,23 +1,19 @@
 ﻿using Microsoft.AspNetCore.Http;
-using SharedCookbook.Application.Memberships.Queries.FindForUser;
 
 namespace SharedCookbook.Application.Cookbooks.Commands.DeleteCookbook;
 
-public record DeleteCookbookCommand(Guid Id) : IRequest<IResult>;
+public record DeleteCookbookCommand(Guid CookbookId) : IRequest<IResult>, ICookbookRequest;
 
-public class DeleteCookbookCommandHandler(IApplicationDbContext context, IUser user)
+public class DeleteCookbookCommandHandler(IApplicationDbContext context, ICookbookContext cookbookContext)
     : IRequestHandler<DeleteCookbookCommand, IResult>
 {
     public async Task<IResult> Handle(DeleteCookbookCommand command, CancellationToken ct = default)
     {
         // checks
-        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
+        if (!cookbookContext.Membership.IsOwner) return Results.Forbid();
 
-        var cookbook = await context.Cookbooks.FirstOrDefaultAsync(cookbook => cookbook.Id == command.Id, ct);
+        var cookbook = await context.Cookbooks.FirstOrDefaultAsync(cookbook => cookbook.Id == command.CookbookId, ct);
         if (cookbook is null) return Results.NotFound();
-
-        var actorMembership = await context.CookbookMemberships.FindForUserAsync(cookbook.Id, user.Id, ct);
-        if (actorMembership is null || !actorMembership.IsOwner) return Results.Forbid();
 
         // write
         context.Cookbooks.Remove(cookbook);

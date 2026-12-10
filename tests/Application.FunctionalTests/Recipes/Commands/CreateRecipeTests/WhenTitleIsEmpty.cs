@@ -21,11 +21,8 @@ public class WhenTitleIsEmpty : BaseTestFixture
     {
         var command = new CreateRecipeCommand
         {
-            Recipe = new CreateRecipeDto
-            {
-                Title = title,
-                CookbookId = TestData.AnyGuid
-            }
+            CookbookId = TestData.AnyGuid,
+            Recipe = new CreateRecipeDto { Title = title }
         };
 
         await Assert.ThrowsAsync<ValidationException>(() => SendAsync(command));

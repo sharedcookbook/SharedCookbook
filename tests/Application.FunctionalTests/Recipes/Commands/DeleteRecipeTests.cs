@@ -21,7 +21,7 @@ public class DeleteRecipeTests : BaseTestFixture
     [Test]
     public async Task ShouldRequireValidRecipeId()
     {
-        var command = new DeleteRecipeCommand(Id: Guid.NewGuid());
+        var command = new DeleteRecipeCommand(CookbookId: Guid.NewGuid(), Id: Guid.NewGuid());
 
         await AssertStatusAsync(command, StatusCodes.Status404NotFound);
     }
@@ -33,10 +33,11 @@ public class DeleteRecipeTests : BaseTestFixture
 
         var itemId = await OkValueAsync<Guid>(new CreateRecipeCommand
         {
-            Recipe = GetSimpleCreateRecipeDto(cookbookId)
+            CookbookId = cookbookId,
+            Recipe = GetSimpleCreateRecipeDto()
         });
 
-        await SendAsync(new DeleteRecipeCommand(itemId));
+        await SendAsync(new DeleteRecipeCommand(cookbookId, itemId));
 
         var item = await FindAsync<Recipe>(itemId);
 

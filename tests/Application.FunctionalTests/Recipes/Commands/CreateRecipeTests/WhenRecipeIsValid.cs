@@ -17,7 +17,7 @@ public class WhenRecipeIsValid : BaseTestFixture
         await ResetState();
         _userId = await RunAsDefaultUserAsync();
         
-        Guid recipeId = await CreateSimpleRecipe();
+        Guid recipeId = (await CreateSimpleRecipe()).RecipeId;
 
         _actual = await FindAsync<Recipe>([recipeId]);
     }

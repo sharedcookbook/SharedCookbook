@@ -27,7 +27,6 @@ public class RecipeApiResponse
         Images = string.IsNullOrWhiteSpace(imageKey)
             ? []
             : [new RecipeImageDto { Name = imageKey, Ordinal = 1 }],
-        CookbookId = Guid.Empty,
         Summary = ExtractSummary(Summary),
         Servings = Servings ?? 0,
         PreparationTimeInMinutes = PreparationMinutes ?? 0,

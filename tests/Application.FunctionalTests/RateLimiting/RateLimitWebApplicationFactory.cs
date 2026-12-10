@@ -63,7 +63,6 @@ internal sealed class RateLimitWebApplicationFactory(DbConnection connection)
                     parser.ParseAsync(It.IsAny<string>()) ==
                     Task.FromResult(new CreateRecipeDto
                     {
-                        CookbookId = Guid.NewGuid(),
                         Title = "Parsed recipe",
                     })));
 
@@ -73,7 +72,6 @@ internal sealed class RateLimitWebApplicationFactory(DbConnection connection)
                     parser.ParseAsync(It.IsAny<IFormFile>()) ==
                     Task.FromResult(new CreateRecipeDto
                     {
-                        CookbookId = Guid.NewGuid(),
                         Title = "Parsed recipe",
                     })));
 

@@ -1,23 +1,20 @@
 ﻿using Microsoft.AspNetCore.Http;
-using SharedCookbook.Application.Memberships.Queries.FindForUser;
 
 namespace SharedCookbook.Application.Memberships.Commands.DeleteMembership;
 
-public record DeleteMembershipCommand(Guid Id) : IRequest<IResult>;
+public record DeleteMembershipCommand(Guid CookbookId, Guid Id) : IRequest<IResult>, ICookbookRequest;
 
-public class DeleteMembershipCommandHandler(IApplicationDbContext context, IUser user)
+public class DeleteMembershipCommandHandler(IApplicationDbContext context, ICookbookContext cookbookContext)
     : IRequestHandler<DeleteMembershipCommand, IResult>
 {
     public async Task<IResult> Handle(DeleteMembershipCommand request, CancellationToken ct = default)
     {
         // checks
-        if (string.IsNullOrWhiteSpace(user.Id)) return Results.Unauthorized();
-
-        var membershipToRemove = await context.CookbookMemberships.FirstOrDefaultAsync(membership => membership.Id == request.Id, ct);
+        var membershipToRemove = await context.CookbookMemberships.FirstOrDefaultAsync(
+            membership => membership.Id == request.Id && membership.CookbookId == request.CookbookId, ct);
         if (membershipToRemove is null) return Results.NotFound();
 
-        var actorMembership = await context.CookbookMemberships.FindForUserAsync(membershipToRemove.CookbookId, user.Id, ct);
-        if (actorMembership is null || !actorMembership.CanRemoveMember(membershipToRemove)) return Results.Forbid();
+        if (!cookbookContext.Membership.CanRemoveMember(membershipToRemove)) return Results.Forbid();
 
         // write
         context.CookbookMemberships.Remove(membershipToRemove);
