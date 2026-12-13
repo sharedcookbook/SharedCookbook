@@ -165,7 +165,6 @@ public sealed class OpenAiRecipeEditor : IAiRecipeEditor
                 BinaryData.FromString(RecipeEditJsonSchema),
                 null,
                 true),
-            Temperature = 0,
         };
 
         for (var attempt = 0; attempt < MaxRetries; attempt++)

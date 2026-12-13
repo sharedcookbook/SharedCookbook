@@ -72,7 +72,6 @@ internal static class OpenAiRecipeParsing
             BinaryData.FromString(RecipeJsonSchema),
             null,
             true),
-        Temperature = 0,
     };
 
     internal static async Task<CreateRecipeDto> CompleteChatAsync(
